@@ -1,0 +1,14 @@
+# Lint rules for the Python engine: real bugs (pyflakes), and the bug-prone patterns flake8-bugbear finds.
+target-version = "py311"
+line-length = 140
+extend-exclude = [".venv", ".cache", "outputs", "templates", "node_modules", "web"]
+
+[lint]
+select = ["E9", "F", "B", "PLE"]
+ignore = [
+  "B008",  # a call in a default argument: used deliberately for injectable clocks and HTTP functions
+  "B905",  # zip() without strict=: lengths are equal by construction where it is used
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B011", "B017"]

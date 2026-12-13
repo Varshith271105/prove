@@ -1,0 +1,12 @@
+{
+ "minilm": {
+  "map": 0.344,
+  "recall_at_10": 0.283,
+  "seeds": 18
+ },
+ "specter2_base": {
+  "map": 0.335,
+  "recall_at_10": 0.256,
+  "seeds": 18
+ }
+}

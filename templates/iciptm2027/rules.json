@@ -1,0 +1,15 @@
+{
+  "extends": "ieee-conference",
+  "venue": "ICIPTM 2027",
+  "source": "the IEEE conference template supplied for the venue and guidelines.md",
+  "pages": {
+    "max": 6,
+    "counts": "all",
+    "assumed": true,
+    "note": "The venue files do not state a limit; 6 pages is the usual IEEE conference limit."
+  },
+  "abstract": {
+    "min_words": 150,
+    "max_words": 200
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "extends": "springer-lncs",
+  "venue": "ICCCT 2027",
+  "source": "https://scrs.in/conference/iccct2027 and the Springer proceedings template (svproc)",
+  "pages": {
+    "min": 10,
+    "max": 12,
+    "counts": "all"
+  },
+  "keywords": {
+    "min": 4,
+    "max": 6
+  },
+  "disclosure": true,
+  "similarity_max": 20
+}

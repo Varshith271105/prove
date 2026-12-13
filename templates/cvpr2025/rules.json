@@ -1,0 +1,14 @@
+{
+  "extends": "article",
+  "venue": "CVPR 2025",
+  "source": "the CVPR 2025 author kit and guidelines.md",
+  "pages": {
+    "max": 8,
+    "counts": "main"
+  },
+  "paper": "letter",
+  "columns": 2,
+  "font_size": 10,
+  "anonymous": true,
+  "figures_folder": true
+}

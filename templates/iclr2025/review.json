@@ -1,0 +1,53 @@
+{
+ "venue": "ICLR, the International Conference on Learning Representations",
+ "source": "ICLR 2026 review form and 19,474 public ICLR 2026 submissions",
+ "about": "It is a top machine-learning conference with public double-blind review.",
+ "bar": "the average rating is 4.2, fewer than 1 in 3 submissions get in, and accepted papers average 5.4. Ratings of 2 and 4 are common; 8 is rare and 10 almost never given.",
+ "criteria": [
+  {
+   "key": "soundness",
+   "low": 1,
+   "high": 4,
+   "question": "Are the technical claims, methods and experiments sound, and are the central claims supported by evidence?"
+  },
+  {
+   "key": "presentation",
+   "low": 1,
+   "high": 4,
+   "question": "Is the writing clear and is the work placed in context of prior work?"
+  },
+  {
+   "key": "contribution",
+   "low": 1,
+   "high": 4,
+   "question": "Are the questions important, the ideas original, and the results worth sharing with this community?"
+  }
+ ],
+ "rating": [
+  {
+   "value": 0,
+   "label": "strong reject"
+  },
+  {
+   "value": 2,
+   "label": "reject, not good enough"
+  },
+  {
+   "value": 4,
+   "label": "marginally below the acceptance threshold"
+  },
+  {
+   "value": 6,
+   "label": "marginally above the acceptance threshold"
+  },
+  {
+   "value": 8,
+   "label": "accept, good paper"
+  },
+  {
+   "value": 10,
+   "label": "strong accept, should be highlighted at the conference"
+  }
+ ],
+ "accept_line": 5
+}

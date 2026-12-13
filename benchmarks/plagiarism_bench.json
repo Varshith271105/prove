@@ -1,0 +1,353 @@
+{
+ "note": "Held-out test split: thresholds were chosen on dev only. Sankalan's numbers are from its own README, measured on the run its thresholds were calibrated on.",
+ "sankalan": {
+  "verbatim": "5/5",
+  "llm_paraphrase": "5/5",
+  "hand_paraphrase": "2/2",
+  "same_idea": "1/1",
+  "web_copy": "1/1",
+  "original": "6/6 clean"
+ },
+ "variants": {
+  "baseline": {
+   "dev": {
+    "verbatim": {
+     "cases": 2,
+     "caught": 2,
+     "right_source": 2,
+     "inconclusive": 0
+    }
+   }
+  },
+  "full": {
+   "dev": {
+    "verbatim": {
+     "cases": 3,
+     "caught": 3,
+     "right_source": 3,
+     "inconclusive": 0
+    }
+   }
+  }
+ },
+ "summary": {
+  "dev": {
+   "verbatim": {
+    "cases": 3,
+    "caught": 3,
+    "right_source": 3,
+    "inconclusive": 0
+   }
+  }
+ },
+ "tables": {
+  "dev": "| Group (dev) | Prove | Prove, right source named | Sankalan (its own test run) |\n|---|---|---|---|\n| verbatim | **3/3** | 3/3 | 5/5 |"
+ },
+ "tables_baseline": {
+  "dev": "| Group (dev) | Prove | Prove, right source named | Sankalan (its own test run) |\n|---|---|---|---|\n| verbatim | **2/2** | 2/2 | 5/5 |"
+ },
+ "calibration": {
+  "best": [
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.05,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.1,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.15,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.2,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.25,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.3,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.35,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.4,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.45,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.92,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.5,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.91,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.05,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.91,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.1,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.91,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.15,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.91,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.2,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   },
+   {
+    "ALIGN": 0.91,
+    "ALIGN_MIN": 15,
+    "ALIGN_SHARE": 0.25,
+    "dev_caught": 0,
+    "dev_positives": 0,
+    "margin_in_sentences": 15
+   }
+  ],
+  "originals_strength": {},
+  "positives_strength": {}
+ },
+ "latency_seconds_per_paper": {
+  "full/dev": {
+   "median": 540.1,
+   "max": 895.1,
+   "papers": 3
+  },
+  "baseline/dev": {
+   "median": 744.0,
+   "max": 744.0,
+   "papers": 2
+  }
+ },
+ "cases": [
+  {
+   "id": "verbatim_batchnorm",
+   "kind": "verbatim",
+   "split": "dev",
+   "flagged": true,
+   "inconclusive": false,
+   "right_source": true,
+   "verdicts": [
+    [
+     "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+     "copied",
+     "copied text"
+    ],
+    [
+     "Accelerating deep network training for radar identification using batch normalization",
+     "same idea",
+     "judgement"
+    ]
+   ],
+   "copied_sentences": 107,
+   "reworded_sentences": 2,
+   "text_match_percent": 100.0,
+   "expected_source": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+   "seconds": 237.0,
+   "sentences": 53,
+   "flagged_sources": [
+    "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+    "Accelerating deep network training for radar identification using batch normalization",
+    "The Effect of Layer Batch Normalization and Droupout of CNN model Performance on Facial Expression Classification",
+    "LSTM Accelerator for Convolutional Object Identification",
+    "End-to-End Mandarin Speech Recognition Combining CNN and BLSTM",
+    "Confused or not Confused?",
+    "Multiple regularizations deep learning for paddy growth stages classification from LANDSAT-8",
+    "Parallel tracking and detection for long-term object tracking",
+    "Automated detection of lung cancer-caused metastasis by classifying scintigraphic images using convolutional neural network with residual connection and hybrid attention mechanism",
+    "Hybrid Deep Learning (hDL)-Based Brain-Computer Interface (BCI) Systems: A Systematic Review.",
+    "Simple2Complex: Global Optimization by Gradient Descent",
+    "An Enhanced Deep Neural Network Approach for WiFi Fingerprinting-Based Multi-Floor Indoor Localization"
+   ],
+   "whole_paper": {
+    "asked": 22,
+    "failed": 5,
+    "candidates": 139,
+    "opened": 5,
+    "brief_by": "model",
+    "queries": [
+     "batch normalization deep neural networks",
+     "reducing internal covariate shift in training",
+     "normalizing layer inputs for faster training",
+     "whitening activations in deep neural networks",
+     "accelerating deep network training via normalization",
+     "Activation Standardisation for Faster Deep Network Training",
+     "Training Deep Neural Networks is complicated by the fact that the distribution of each layer's inputs changes during training, as the parameters of the previous"
+    ]
+   }
+  },
+  {
+   "id": "verbatim_unet",
+   "kind": "verbatim",
+   "split": "dev",
+   "flagged": true,
+   "inconclusive": false,
+   "right_source": true,
+   "verdicts": [
+    [
+     "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+     "copied",
+     "copied text"
+    ],
+    [
+     "N-Net: A Convolutional Neural Network for Medical Image Segmentation",
+     "same idea",
+     "judgement"
+    ]
+   ],
+   "copied_sentences": 100,
+   "reworded_sentences": 10,
+   "text_match_percent": 100.0,
+   "expected_source": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+   "seconds": 540.1,
+   "sentences": 54,
+   "flagged_sources": [
+    "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+    "N-Net: A Convolutional Neural Network for Medical Image Segmentation",
+    "A benchmark for comparison of dental radiography analysis algorithms",
+    "CommUnet: U-net decoder for convolutional codes in communication",
+    "Segmentation task for fashion and apparel",
+    "A Comparison of Different Counting Methods for a Holographic Particle Counter: Designs, Validations and Results",
+    "Denoising Low-dose Images Using Deep Learning of Time Series Images",
+    "UNetGE: A U-Net-Based Software at Automatic Grain Extraction for Image Analysis of the Grain Size and Shape Characteristics",
+    "MSDU-Net: A Multi-Scale Dilated U-Net for Blur Detection",
+    "Segmentation of Cracked Silicon Wafer Image Based on Deep Learning",
+    "Shape Detection In 2D Ultrasound Images",
+    "Web-Based Spine Segmentation Using Deep Learning in Computed Tomography Images.",
+    "Auto-Classification of Retinal Diseases in the Limit of Sparse Data Using a Two-Streams Machine Learning Model",
+    "Automatic Coal and Gangue Segmentation Using U-Net Based Fully Convolutional Networks",
+    "Nuclei Instance Segmentation of Cryosectioned H&E Stained Histological Images using Triple U-Net Architecture",
+    "3D-UNet Architecture Using Separable 2D Convolutions",
+    "Melanoma Segmentation and Classification using Deep Learning"
+   ],
+   "whole_paper": {
+    "asked": 22,
+    "failed": 5,
+    "candidates": 127,
+    "opened": 2,
+    "brief_by": "model",
+    "queries": [
+     "U-Net convolutional network for biomedical segmentation",
+     "encoder-decoder architecture for image segmentation",
+     "fully convolutional network for pixel-wise classification",
+     "data augmentation with elastic deformations for segmentation",
+     "ISBI challenge neuronal structure segmentation",
+     "FunnelNet: Encoder-Decoder Segmentation of Biomedical Images",
+     "There is large consent that successful training of deep networks requires many thousand annotated training samples."
+    ]
+   }
+  },
+  {
+   "id": "verbatim_vae",
+   "kind": "verbatim",
+   "split": "dev",
+   "flagged": true,
+   "inconclusive": false,
+   "right_source": true,
+   "verdicts": [
+    [
+     "Auto-Encoding Variational Bayes",
+     "copied",
+     "copied text"
+    ]
+   ],
+   "copied_sentences": 51,
+   "reworded_sentences": 10,
+   "text_match_percent": 100.0,
+   "expected_source": "Auto-Encoding Variational Bayes",
+   "seconds": 895.1,
+   "sentences": 48,
+   "flagged_sources": [
+    "Auto-Encoding Variational Bayes",
+    "Crossing Generative Adversarial Networks for Cross-View Person Re-identification",
+    "Constructing the Matrix Multilayer Perceptron and its Application to the VAE",
+    "Condition-Invariant Robot Localization Using Global Sequence Alignment of Deep Features",
+    "Learning a Representation Map for Robot Navigation using Deep Variational Autoencoder",
+    "Variational Bayes: A report on approaches and applications",
+    "A Tutorial on the Mathematical Model of Single Cell Variational Inference"
+   ],
+   "whole_paper": {
+    "asked": 22,
+    "failed": 6,
+    "candidates": 129,
+    "opened": 5,
+    "brief_by": "model",
+    "queries": [
+     "stochastic variational inference directed latent variable models",
+     "reparameterization trick variational lower bound estimator",
+     "variational autoencoder recognition model inference",
+     "efficient approximate posterior inference continuous latent variables",
+     "stochastic gradient variational Bayes large datasets",
+     "Stochastic Variational Learning for Directed Latent-Variable Models",
+     "How can we perform efficient inference and learning in directed probabilistic models, in the presence of continuous latent variables with intractable posterior distributions, and large"
+    ]
+   }
+  }
+ ],
+ "status": "INCOMPLETE. Stopped at the coordinator's deadline. Measured with the new checker: 3 dev verbatim cases only (3/3, right source). The held-out test split was NOT run. The whole-paper thresholds in overlap.py (ALIGN 0.80, ALIGN_MIN 6, ALIGN_SHARE 0.25, ALIGN_JUDGED 0.75, JUDGED_MIN 4, IDEA_PROFILE 0.60) are a priori placeholders, not yet calibrated on dev. Next: python benchmarks/plagiarism_bench.py --split dev --variant full; --calibrate; set thresholds; then --split test once; --report."
+}

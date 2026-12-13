@@ -1,0 +1,10 @@
+{
+  "extends": "base",
+  "name": "IEEE conference (IEEEtran)",
+  "source": "IEEE conference author kit (IEEEtran, two columns)",
+  "columns": 2,
+  "font_size": 10,
+  "keywords": {"min": 3, "max": 8, "style": "IEEEkeywords"},
+  "table_captions": "above",
+  "vertical_rules": false
+}

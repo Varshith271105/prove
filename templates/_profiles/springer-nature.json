@@ -1,0 +1,26 @@
+{
+  "extends": "base",
+  "kind": "journal",
+  "name": "Springer Nature journal (sn-jnl)",
+  "source": "Springer Nature journal LaTeX author support; check the journal's own submission guidelines",
+  "columns": 1,
+  "abstract": {
+    "max_words": 250
+  },
+  "keywords": {
+    "min": 4,
+    "max": 6,
+    "style": "keywords"
+  },
+  "table_captions": "above",
+  "vertical_rules": false,
+  "statements": [
+    "funding",
+    "competing_interests",
+    "ethics_approval",
+    "consent",
+    "data_availability",
+    "code_availability",
+    "author_contributions"
+  ]
+}

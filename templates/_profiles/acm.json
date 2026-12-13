@@ -1,0 +1,8 @@
+{
+  "extends": "base",
+  "name": "ACM (acmart)",
+  "source": "ACM primary article template (acmart)",
+  "columns": 2,
+  "keywords": {"min": 1, "max": null, "style": "keywords"},
+  "table_captions": "above"
+}

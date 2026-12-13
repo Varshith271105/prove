@@ -1,0 +1,43 @@
+{
+  "_doc": "Every rule a desk check knows, with its default. Publisher and venue layers override only what differs; a key ending in + appends to the inherited list.",
+  "kind": "conference",
+  "pages": {
+    "max": null,
+    "min": null,
+    "counts": "all"
+  },
+  "paper": null,
+  "columns": null,
+  "font_size": null,
+  "line_numbers": null,
+  "abstract": {
+    "min_words": null,
+    "max_words": null,
+    "citations": false,
+    "one_paragraph": true
+  },
+  "keywords": null,
+  "anonymous": false,
+  "table_captions": null,
+  "figure_captions": "below",
+  "vertical_rules": true,
+  "figures_folder": false,
+  "sections": [
+    "Introduction",
+    "Related Work",
+    "Method",
+    "Experiment|Evaluation|Result",
+    "Conclusion"
+  ],
+  "disclosure": false,
+  "statements": [],
+  "similarity_max": null,
+  "fonts_embedded": true,
+  "citations": "numeric",
+  "limits": {
+    "figures": null,
+    "tables": null,
+    "references": null,
+    "title_words": null
+  }
+}

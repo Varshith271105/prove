@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T10:08:07.063Z",
+  "title": "Design System: Prove",
+  "extensions": {
+    "colorMeta": {
+      "ultramarine": {
+        "role": "primary",
+        "displayName": "Gallery Ultramarine",
+        "canonical": "#3346ff",
+        "tonalRamp": [
+          "oklch(15% 0.108 268)",
+          "oklch(26% 0.108 268)",
+          "oklch(37% 0.240 268)",
+          "oklch(48% 0.240 268)",
+          "oklch(60% 0.240 268)",
+          "oklch(72% 0.240 268)",
+          "oklch(84% 0.240 268)",
+          "oklch(95% 0.108 268)"
+        ]
+      },
+      "red": {
+        "role": "state",
+        "displayName": "Proof Red",
+        "canonical": "#c8323a",
+        "tonalRamp": [
+          "oklch(15% 0.077 24)",
+          "oklch(26% 0.077 24)",
+          "oklch(37% 0.170 24)",
+          "oklch(48% 0.170 24)",
+          "oklch(60% 0.170 24)",
+          "oklch(72% 0.170 24)",
+          "oklch(84% 0.170 24)",
+          "oklch(95% 0.077 24)"
+        ]
+      },
+      "amber": {
+        "role": "state",
+        "displayName": "Amber",
+        "canonical": "#9a5c00",
+        "tonalRamp": [
+          "oklch(15% 0.063 70)",
+          "oklch(26% 0.063 70)",
+          "oklch(37% 0.140 70)",
+          "oklch(48% 0.140 70)",
+          "oklch(60% 0.140 70)",
+          "oklch(72% 0.140 70)",
+          "oklch(84% 0.140 70)",
+          "oklch(95% 0.063 70)"
+        ]
+      },
+      "green": {
+        "role": "state",
+        "displayName": "Ledger Green",
+        "canonical": "#15805a",
+        "tonalRamp": [
+          "oklch(15% 0.054 162)",
+          "oklch(26% 0.054 162)",
+          "oklch(37% 0.120 162)",
+          "oklch(48% 0.120 162)",
+          "oklch(60% 0.120 162)",
+          "oklch(72% 0.120 162)",
+          "oklch(84% 0.120 162)",
+          "oklch(95% 0.054 162)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0b0d12",
+        "tonalRamp": [
+          "oklch(15% 0.005 265)",
+          "oklch(26% 0.005 265)",
+          "oklch(37% 0.012 265)",
+          "oklch(48% 0.012 265)",
+          "oklch(60% 0.012 265)",
+          "oklch(72% 0.012 265)",
+          "oklch(84% 0.012 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Gallery Ground",
+        "canonical": "#eceef2",
+        "tonalRamp": [
+          "oklch(15% 0.004 265)",
+          "oklch(26% 0.004 265)",
+          "oklch(37% 0.008 265)",
+          "oklch(48% 0.008 265)",
+          "oklch(60% 0.008 265)",
+          "oklch(72% 0.008 265)",
+          "oklch(84% 0.008 265)",
+          "oklch(95% 0.004 265)"
+        ]
+      },
+      "plane": {
+        "role": "neutral",
+        "displayName": "Plane White",
+        "canonical": "#ffffff"
+      },
+      "rail-text": {
+        "role": "neutral",
+        "displayName": "Rail Text",
+        "canonical": "#c9ccd6"
+      }
+    },
+    "typographyMeta": {
+      "display-xl": {
+        "displayName": "Display XL",
+        "purpose": "Welcome headline on an empty account."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home page title."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "First-load intro wordmark only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every page h1, including the paper title."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Headline number of a measurement."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings (h2)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase table headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "depth",
+        "value": "0 1px 2px rgb(11 13 18 / 0.04), 0 18px 40px -24px rgb(11 13 18 / 0.22)",
+        "purpose": "Every plane at rest."
+      },
+      {
+        "name": "depth-hover",
+        "value": "0 2px 4px rgb(11 13 18 / 0.05), 0 26px 50px -24px rgb(11 13 18 / 0.3)",
+        "purpose": "Hovered paper sheets, intro sheet, sign-in card, still page images."
+      },
+      {
+        "name": "control-lift",
+        "value": "0 8px 18px -12px rgb(11 13 18 / 0.35)",
+        "purpose": "Hovered secondary buttons."
+      },
+      {
+        "name": "action-glow",
+        "value": "0 10px 24px -12px rgb(51 70 255 / 0.65)",
+        "purpose": "Hovered primary buttons."
+      },
+      {
+        "name": "capsule-glow",
+        "value": "0 14px 28px -14px rgb(51 70 255 / 0.7)",
+        "purpose": "Hovered capsule."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 4px var(--ultra-soft)",
+        "purpose": "Focused inputs and the checked venue."
+      },
+      {
+        "name": "stage-halo",
+        "value": "0 0 0 6px var(--ultra-soft) to 0 0 0 11px rgb(51 70 255 / 0.08)",
+        "purpose": "Breathing halo around the current stage mark."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing curve (exponential-out) for every transition and entrance."
+      },
+      {
+        "name": "duration-color",
+        "value": "200ms",
+        "purpose": "Colour, border and background changes."
+      },
+      {
+        "name": "duration-lift",
+        "value": "350ms",
+        "purpose": "Button lift, tab underline, chip turn (to 450ms)."
+      },
+      {
+        "name": "duration-enter",
+        "value": "600ms",
+        "purpose": "Staged reveals, scene fade-in, sign-in card."
+      },
+      {
+        "name": "duration-fill",
+        "value": "900ms",
+        "purpose": "Stage track and mini track fills."
+      },
+      {
+        "name": "view-out",
+        "value": "180ms fade + 4px blur",
+        "purpose": "Old screen in a view transition."
+      },
+      {
+        "name": "view-in",
+        "value": "320ms rise 10px + 6px blur",
+        "purpose": "New screen in a view transition."
+      },
+      {
+        "name": "stagger",
+        "value": "60ms",
+        "purpose": "Work-column reveal stagger (50ms in tab panels, 35ms per table row)."
+      },
+      {
+        "name": "count-up",
+        "value": "650ms quartic-out",
+        "purpose": "Numbers easing to their value."
+      },
+      {
+        "name": "intro",
+        "value": "curtain at 450ms, removed at 900ms",
+        "purpose": "Once-per-session first-load intro; ignores the pointer."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "Everything still; 3D scene draws one frame."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1100px"
+      },
+      {
+        "name": "rail-bar",
+        "value": "820px"
+      },
+      {
+        "name": "small",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pill action in ultramarine; the pressable colour.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Open paper</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border:1px solid var(--line-2);border-radius:99px;background:var(--plane);color:var(--ink);font:550 15px/1 var(--ui);cursor:pointer;transition:background-color .2s,border-color .2s,transform .35s var(--ease),box-shadow .35s var(--ease)}.ds-btn-primary{background:var(--ultra);border-color:var(--ultra);color:#fff}.ds-btn-primary:hover{background:var(--ultra-hover);border-color:var(--ultra-hover);transform:translateY(-1px);box-shadow:0 10px 24px -12px rgb(51 70 255 / .65)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid var(--ultra);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White pill with a hairline border; the default button.",
+      "html": "<button class=\"ds-btn2\">Watch it being written</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border:1px solid var(--line-2);border-radius:99px;background:var(--plane);color:var(--ink);font:550 15px/1 var(--ui);cursor:pointer;transition:border-color .2s,transform .35s var(--ease),box-shadow .35s var(--ease)}.ds-btn2:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 18px -12px rgb(11 13 18 / .35)}.ds-btn2:active{transform:scale(.98)}.ds-btn2:focus-visible{outline:2px solid var(--ultra);outline-offset:3px}"
+    },
+    {
+      "name": "Capsule",
+      "kind": "custom",
+      "refersTo": "capsule",
+      "description": "The one main action of a view; its chip turns on hover.",
+      "html": "<button class=\"ds-capsule\"><span>Start your first paper</span><span class=\"ds-capsule-chip\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></span></button>",
+      "css": ".ds-capsule{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 8px 0 22px;border:0;border-radius:99px;background:var(--ultra);color:#fff;font:600 15px/1 var(--ui);cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}.ds-capsule-chip{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--ultra);transition:transform .45s var(--ease)}.ds-capsule:hover{transform:translateY(-1px);box-shadow:0 14px 28px -14px rgb(51 70 255 / .7)}.ds-capsule:hover .ds-capsule-chip{transform:translateX(3px) rotate(-45deg)}.ds-capsule:active{transform:scale(.98)}.ds-capsule:focus-visible{outline:2px solid var(--ultra);outline-offset:3px}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Status said in words, tinted by meaning.",
+      "html": "<span class=\"ds-tag ds-done\">Ready</span> <span class=\"ds-tag ds-run\">Writing</span> <span class=\"ds-tag ds-wait\">Waiting</span> <span class=\"ds-tag ds-stop\">Stopped</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:99px;font:600 .74rem/1.4 var(--ui);background:var(--plane-2);color:var(--ink-2);border:1px solid transparent}.ds-tag::before{content:\"\";width:6px;height:6px;border-radius:50%;background:currentColor}.ds-done{background:var(--green-soft);color:var(--green)}.ds-run{background:var(--ultra-soft);color:var(--ultra)}.ds-wait{background:var(--amber-soft);color:var(--amber)}.ds-stop{background:var(--red-soft);color:var(--red)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field with an ultramarine focus halo.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Paper title\">",
+      "css": ".ds-input{width:100%;background:var(--plane);border:1px solid var(--line-2);border-radius:14px;padding:11px 14px;font:450 15px/1.4 var(--ui);color:var(--ink);transition:border-color .2s,box-shadow .25s var(--ease)}.ds-input:hover{border-color:var(--ink-3)}.ds-input:focus-visible{border-color:var(--ultra);box-shadow:0 0 0 4px var(--ultra-soft);outline:none}.ds-input::placeholder{color:#737a88}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "The one dark surface: plain items, current marked by an ultramarine dot.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item\" aria-current=\"page\">Papers</a><a class=\"ds-rail-item\">New paper</a><a class=\"ds-rail-item\">Venues</a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:2px;width:252px;padding:22px 14px;background:var(--rail);color:#c9ccd6;font:500 15px/1 var(--ui)}.ds-rail-item{position:relative;display:flex;align-items:center;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}.ds-rail-item:hover{background:#171a22;color:#fff}.ds-rail-item[aria-current]{background:#1b1f29;color:#fff}.ds-rail-item[aria-current]::after{content:\"\";position:absolute;right:12px;width:6px;height:6px;border-radius:50%;background:var(--ultra)}.ds-rail-item:focus-visible{outline:2px solid var(--ultra);outline-offset:3px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White plane on the ground with the rest shadow.",
+      "html": "<section class=\"ds-panel\"><h2>Measurements</h2><p>Four checks passed, one needs a look.</p></section>",
+      "css": ".ds-panel{background:var(--plane);border-radius:30px;padding:26px 28px;box-shadow:var(--depth);color:var(--ink);font:450 15px/1.55 var(--ui)}.ds-panel h2{margin:0 0 14px;font:600 1.28rem/1.15 var(--display);letter-spacing:-.02em}"
+    },
+    {
+      "name": "Stage Track",
+      "kind": "custom",
+      "refersTo": "stage-mark",
+      "description": "Five stages; the line fills to the current one.",
+      "html": "<ol class=\"ds-stages\"><li class=\"ds-done\"><span>1</span>Outline</li><li class=\"ds-done\"><span>2</span>Sources</li><li class=\"ds-now\"><span>3</span>Write</li><li><span>4</span>Figures</li><li><span>5</span>Review</li></ol>",
+      "css": ".ds-stages{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);font:600 .92rem/1.2 var(--display);color:var(--ink)}.ds-stages::before{content:\"\";position:absolute;top:15px;left:10%;right:10%;height:2px;background:linear-gradient(90deg,var(--ultra) 50%,var(--line) 50%)}.ds-stages li{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}.ds-stages span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--plane);border:2px solid var(--line-2);font:700 .82rem var(--ui);color:var(--ink-3)}.ds-stages .ds-done span{background:var(--ink);border-color:var(--ink);color:#fff}.ds-stages .ds-now span{background:var(--ultra);border-color:var(--ultra);color:#fff;transform:scale(1.12);box-shadow:0 0 0 6px var(--ultra-soft)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Paper Gallery",
+    "overview": "Prove is a light gallery for one kind of object: the research paper. A cool grey ground (`ground`) holds white planes that rest on soft, long shadows; near-black ink carries the reading; and the paper itself appears as a real, lit Three.js sheet, fanned into a stack, arranged on a curved arc, or assembling itself stage by stage while it is written. Everything else in the interface is quiet so that object can be the one thing with weight.\n\nThe system is calm and dense enough for daily desk work. One dark rail on the left holds plain navigation and recent papers; the work area is a single column of rounded white planes with generous radius (30px) and staged, eased entrances. Colour is rationed: ultramarine marks what you can press, where focus is, and what is live now; red, amber and green appear only when a status means them, and each status is also said in words. Display type is Bricolage Grotesque, tight and heavy at large sizes; everything you read or operate is Geist.\n\nMotion is graceful but never in the way: one exponential-out curve for everything, durations from 180ms to 900ms, a sub-second first-load intro that ignores the pointer, view transitions between screens, count-ups on numbers and shimmer placeholders. Under reduced motion every animation and transition stops and the 3D scene draws one still frame; without WebGL the real page images stand in.",
+    "keyCharacteristics": [
+      "Cool gallery-light ground with white planes lifted by long, low-opacity shadows.",
+      "One 3D object, the paper, in three modes: gallery arc, tilting stack, stage-by-stage assembly.",
+      "A single ultramarine for action, focus and \"live now\"; state colours only for state.",
+      "Bricolage Grotesque display against Geist interface text.",
+      "Pill-shaped controls, 30px planes, near-square paper corners.",
+      "One easing curve (exponential-out), short durations, reduced motion fully still."
+    ],
+    "rules": [
+      {
+        "name": "The Pressable Blue Rule",
+        "body": "Ultramarine marks only what you can press, where focus is, or what is live now (the running stage, the selected tab, the current version). It is never decoration and never a verdict: pass, fail and warning belong to green, red and amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The State In Words Rule",
+        "body": "Red, amber and green appear only on a status that means them, and every coloured status also carries a word (\"Writing\", \"Stopped\", \"Waiting\", \"Done\"). Colour never carries a state alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Bricolage sets headings, legends, stage names, venue names, the headline number and the wordmark; Geist sets everything else. No third face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every number that changes or compares (scores, counts, stage numbers, the gallery counter, tables, count-ups) uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift On Hover Rule",
+        "body": "Surfaces rest on `--depth`; a pressable surface responds by rising (1px for buttons, 2px for venues, 6px and a slight turn for paper sheets) while its shadow lengthens. Nothing uses a hard, offset shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Object Rule",
+        "body": "The paper is the only 3D object. Interface surfaces never borrow perspective, tilt or extrusion; they stay planes.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use ultramarine only for primary actions, links, focus, the selected or current item, and live progress.",
+      "Do pair every red, amber or green status with its word.",
+      "Do ease everything with `--ease` (cubic-bezier(0.16, 1, 0.3, 1)): 200ms for colour, 350ms to 450ms for lifts and chips, 600ms for entrances, 900ms for track fills.",
+      "Do make every animation stop under `prefers-reduced-motion`, and give the 3D scene a still frame and an image fallback.",
+      "Do keep paper corners at 4px and interface planes at 30px.",
+      "Do set changing or compared numbers in tabular figures."
+    ],
+    "donts": [
+      "Don't use ultramarine as decoration, background fill for a section, or to mean \"good\".",
+      "Don't introduce a second accent hue, gradient text, or neon glows on the dark rail beyond the lifted state dots.",
+      "Don't add a 3D, tilted or perspective treatment to anything but the paper.",
+      "Don't use hard, offset shadows; depth is soft and long.",
+      "Don't add a third typeface or set long text in Bricolage.",
+      "Don't let any motion delay a click: the intro ignores input and transitions never gate navigation."
+    ]
+  }
+}

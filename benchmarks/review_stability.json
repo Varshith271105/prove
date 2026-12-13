@@ -1,0 +1,26 @@
+{
+ "paper": "web_copy",
+ "runs": 3,
+ "ratings": [
+  3.67,
+  3.33,
+  3.33
+ ],
+ "rating_spread": 0.34,
+ "rating_sd": 0.16,
+ "scale": [
+  1,
+  5
+ ],
+ "recommendations": [
+  "accept",
+  "borderline",
+  "borderline"
+ ],
+ "major_points_recurring": 0.5,
+ "major_points_per_run": [
+  1,
+  2,
+  1
+ ]
+}

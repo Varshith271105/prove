@@ -1,0 +1,20 @@
+{
+  "venue": "a peer-reviewed international conference in this field",
+  "source": "General form. This venue's own review form is not public or has not been added yet.",
+  "about": "Papers are judged on relevance, technical soundness, originality and presentation.",
+  "bar": "most submissions have real problems, and a paper whose main claim rests on thin evidence is normally rejected.",
+  "criteria": [
+    {"key": "relevance", "low": 1, "high": 5, "question": "Does the topic fit the venue and matter to its readers?"},
+    {"key": "soundness", "low": 1, "high": 5, "question": "Are the methods right and the claims supported by the evidence shown?"},
+    {"key": "originality", "low": 1, "high": 5, "question": "What is new compared with published work?"},
+    {"key": "presentation", "low": 1, "high": 5, "question": "Is it clear, complete and well organised?"}
+  ],
+  "rating": [
+    {"value": 1, "label": "strong reject"},
+    {"value": 2, "label": "reject"},
+    {"value": 3, "label": "borderline"},
+    {"value": 4, "label": "accept"},
+    {"value": 5, "label": "strong accept"}
+  ],
+  "accept_line": 3.5
+}

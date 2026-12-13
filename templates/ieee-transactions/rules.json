@@ -1,0 +1,17 @@
+{
+  "extends": "ieee-conference",
+  "kind": "journal",
+  "venue": "IEEE Transactions / IEEE Access (journal)",
+  "source": "the IEEEtran journal template and the IEEE Author Center guidance for Transactions; check the journal's own page limit",
+  "pages": {
+    "max": 14,
+    "counts": "all",
+    "assumed": true,
+    "note": "Most IEEE Transactions allow 10 to 14 pages before page charges; set your journal's limit in its guidelines."
+  },
+  "abstract": {
+    "min_words": 150,
+    "max_words": 250
+  },
+  "statements": ["data_availability"]
+}

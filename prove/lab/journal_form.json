@@ -1,0 +1,73 @@
+{
+ "venue": "a Q1/Q2 peer-reviewed journal in this field",
+ "source": "Journal form: the criteria Q1/Q2 journals ask reviewers to judge (Springer Nature, Elsevier and IEEE reviewer guidance). This journal's own form has not been added.",
+ "about": "Journal reviewers judge whether the work is significant, original, rigorous and reproducible, whether the conclusions follow from the evidence, and whether the paper is complete enough to publish after revision.",
+ "bar": "a Q1 journal rejects most submissions; one with an unsupported central claim, no comparison with the state of the art, missing data or code availability, or an unclear method is rejected or sent back for major revision.",
+ "criteria": [
+  {
+   "key": "significance",
+   "low": 1,
+   "high": 5,
+   "question": "Does the problem matter to the journal's readers, and would the result change what they do or believe?"
+  },
+  {
+   "key": "originality",
+   "low": 1,
+   "high": 5,
+   "question": "What is new compared with the published state of the art, and is that stated precisely?"
+  },
+  {
+   "key": "rigour",
+   "low": 1,
+   "high": 5,
+   "question": "Are the design, baselines, statistics and ablations adequate for the claims?"
+  },
+  {
+   "key": "validity",
+   "low": 1,
+   "high": 5,
+   "question": "Do the conclusions follow from the results shown, with limitations stated?"
+  },
+  {
+   "key": "reproducibility",
+   "low": 1,
+   "high": 5,
+   "question": "Could another group repeat it: data, code, settings and availability statements?"
+  },
+  {
+   "key": "literature",
+   "low": 1,
+   "high": 5,
+   "question": "Is the related work current and complete, and is the paper placed against it fairly?"
+  },
+  {
+   "key": "clarity",
+   "low": 1,
+   "high": 5,
+   "question": "Is it clear, well organised and in good English, with informative figures and tables?"
+  }
+ ],
+ "rating": [
+  {
+   "value": 1,
+   "label": "reject"
+  },
+  {
+   "value": 2,
+   "label": "reject and resubmit"
+  },
+  {
+   "value": 3,
+   "label": "major revision"
+  },
+  {
+   "value": 4,
+   "label": "minor revision"
+  },
+  {
+   "value": 5,
+   "label": "accept as is"
+  }
+ ],
+ "accept_line": 3.5
+}

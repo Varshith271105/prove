@@ -1,0 +1,8 @@
+{
+  "extends": "elsevier",
+  "venue": "Elsevier journal (elsarticle)",
+  "pages": {
+    "max": null,
+    "note": "Elsevier journals limit words rather than pages; check the journal's guide for authors."
+  }
+}

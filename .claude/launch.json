@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prove",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/start.ts"
+      ],
+      "port": 8600
+    },
+    {
+      "name": "prove-accounts-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/accounts-preview.mjs"
+      ],
+      "port": 8601
+    },
+    {
+      "name": "prove-ui-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/ui-preview.mjs"
+      ],
+      "port": 8602
+    }
+  ]
+}

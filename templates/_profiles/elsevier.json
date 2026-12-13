@@ -1,0 +1,22 @@
+{
+  "extends": "base",
+  "kind": "journal",
+  "name": "Elsevier journal (elsarticle)",
+  "source": "Elsevier guide for authors (elsarticle); check the journal's own guide",
+  "columns": 1,
+  "abstract": {
+    "max_words": 250
+  },
+  "keywords": {
+    "min": 1,
+    "max": 7,
+    "style": "keyword"
+  },
+  "table_captions": "above",
+  "statements": [
+    "competing_interests",
+    "author_contributions",
+    "data_availability"
+  ],
+  "disclosure": true
+}

@@ -1,0 +1,18 @@
+# Inputs only: installs use the hash-locked requirements.lock (see its header to regenerate).
+requests
+python-dotenv
+truststore
+pymupdf
+pillow
+matplotlib
+numpy
+json_repair
+pytest
+pandas
+openpyxl
+scipy
+pyarrow
+pypandoc_binary
+python-docx
+python-pptx
+ruff

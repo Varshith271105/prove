@@ -1,0 +1,16 @@
+{
+  "extends": "article",
+  "venue": "ICLR 2025",
+  "source": "the ICLR 2025 style files and guidelines.md",
+  "pages": {
+    "max": 10,
+    "counts": "main"
+  },
+  "paper": "letter",
+  "columns": 1,
+  "font_size": 10,
+  "anonymous": true,
+  "table_captions": "above",
+  "figures_folder": true,
+  "citations": "author-year"
+}

@@ -1,0 +1,5 @@
+# Inputs only: installs use the hash-locked requirements-lab.lock (see its header to regenerate).
+torch
+transformers
+safetensors
+huggingface_hub

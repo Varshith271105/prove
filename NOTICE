@@ -1,0 +1,8 @@
+Prove (Team Macrocycles)
+
+Includes prompts, templates, the CVPR example inputs and ported agent logic from
+PaperOrchestra, https://github.com/google-research/paper-orchestra
+Copyright 2026 Google LLC, licensed under the Apache License 2.0 (see LICENSE).
+
+Changes: rewritten model, literature-search and LaTeX layers; template protection;
+the revision prompt no longer asks the model to avoid stating limitations.

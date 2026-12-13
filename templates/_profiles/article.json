@@ -1,0 +1,5 @@
+{
+  "extends": "base",
+  "name": "Plain article class with a venue style file",
+  "source": "the venue's style file"
+}

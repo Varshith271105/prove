@@ -1,0 +1,1098 @@
+{
+ "made": "2026-12-13",
+ "what": "Prove's AI-writing detector on passages from papers it was not fitted on. Human: arXiv LaTeX sources published 2010-2021 (before chat models). AI: written by several free models from the same papers.",
+ "sizes": {
+  "all": {
+   "human": {
+    "passages": 534,
+    "papers": 134
+   },
+   "generic": {
+    "passages": 527,
+    "papers": 134
+   },
+   "from_notes": {
+    "passages": 472,
+    "papers": 121
+   }
+  },
+  "development": {
+   "human": {
+    "passages": 311,
+    "papers": 78
+   },
+   "generic": {
+    "passages": 307,
+    "papers": 78
+   },
+   "from_notes": {
+    "passages": 291,
+    "papers": 75
+   }
+  },
+  "test": {
+   "human": {
+    "passages": 223,
+    "papers": 56
+   },
+   "generic": {
+    "passages": 220,
+    "papers": 56
+   },
+   "from_notes": {
+    "passages": 181,
+    "papers": 46
+   }
+  },
+  "papers": {
+   "development": 78,
+   "test": 56
+  }
+ },
+ "protocol": {
+  "split": "by paper, no paper in both; the December 2026 calibration papers are development only",
+  "threshold": "development out-of-fold human scores, 96th percentile",
+  "target_false_alarm": 0.05,
+  "bootstrap": "1000 resamples of test papers, 95% intervals",
+  "paraphrased": "human text reworded by a model; reported separately and not used for training",
+  "min_words_evaluated": 60,
+  "min_words_called": 120,
+  "disclosure": "The 120-word floor was added after a first look at test results; development papers show the same effect (12% vs 3% false alarms), and the threshold itself was never moved."
+ },
+ "desklib_precision": null,
+ "not_measured": {
+  "humanised": "no passages made and scored in time (free-model rate limits)",
+  "paraphrased": "no passages made and scored in time (free-model rate limits)"
+ },
+ "chosen": "style16_desklib_roberta",
+ "choice": {
+  "desklib_only": {
+   "dev_auroc": 0.879,
+   "dev_tpr_at_5fpr": 0.554
+  },
+  "desklib_roberta": {
+   "dev_auroc": 0.89,
+   "dev_tpr_at_5fpr": 0.604
+  },
+  "style9_refit": {
+   "dev_auroc": 0.899,
+   "dev_tpr_at_5fpr": 0.632
+  },
+  "style16": {
+   "dev_auroc": 0.923,
+   "dev_tpr_at_5fpr": 0.734
+  },
+  "style9_desklib": {
+   "dev_auroc": 0.934,
+   "dev_tpr_at_5fpr": 0.747
+  },
+  "style16_desklib": {
+   "dev_auroc": 0.947,
+   "dev_tpr_at_5fpr": 0.801
+  },
+  "style16_desklib_roberta": {
+   "dev_auroc": 0.949,
+   "dev_tpr_at_5fpr": 0.784
+  },
+  "style16_desklib_roberta_len": {
+   "dev_auroc": 0.958,
+   "dev_tpr_at_5fpr": 0.834
+  }
+ },
+ "results": {
+  "before_production": {
+   "description": "desklib over 2.16 or the 9-feature habits profile over its line (Dec 2026)",
+   "false_alarm": 0.103,
+   "false_alarm_ci": [
+    0.054,
+    0.152
+   ],
+   "generic": {
+    "auroc": 0.955,
+    "caught": 0.877,
+    "tpr_at_5fpr": 0.827,
+    "auroc_ci": [
+     0.94,
+     0.97
+    ],
+    "caught_ci": [
+     0.832,
+     0.917
+    ],
+    "tpr_at_5fpr_ci": [
+     0.694,
+     0.89
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.73,
+    "caught": 0.348,
+    "tpr_at_5fpr": 0.265,
+    "auroc_ci": [
+     0.675,
+     0.79
+    ],
+    "caught_ci": [
+     0.262,
+     0.436
+    ],
+    "tpr_at_5fpr_ci": [
+     0.166,
+     0.367
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.854,
+    "caught": 0.638,
+    "tpr_at_5fpr": 0.574,
+    "auroc_ci": [
+     0.825,
+     0.887
+    ],
+    "caught_ci": [
+     0.585,
+     0.691
+    ],
+    "tpr_at_5fpr_ci": [
+     0.457,
+     0.644
+    ]
+   }
+  },
+  "before_desklib_alone": {
+   "false_alarm": 0.036,
+   "false_alarm_ci": [
+    0.013,
+    0.063
+   ],
+   "generic": {
+    "auroc": 0.925,
+    "caught": 0.705,
+    "tpr_at_5fpr": 0.741,
+    "auroc_ci": [
+     0.9,
+     0.95
+    ],
+    "caught_ci": [
+     0.622,
+     0.776
+    ],
+    "tpr_at_5fpr_ci": [
+     0.632,
+     0.829
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.813,
+    "caught": 0.243,
+    "tpr_at_5fpr": 0.331,
+    "auroc_ci": [
+     0.766,
+     0.856
+    ],
+    "caught_ci": [
+     0.163,
+     0.324
+    ],
+    "tpr_at_5fpr_ci": [
+     0.175,
+     0.465
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.874,
+    "caught": 0.496,
+    "tpr_at_5fpr": 0.556,
+    "auroc_ci": [
+     0.846,
+     0.902
+    ],
+    "caught_ci": [
+     0.429,
+     0.562
+    ],
+    "tpr_at_5fpr_ci": [
+     0.439,
+     0.649
+    ]
+   }
+  },
+  "before_style_alone": {
+   "false_alarm": 0.076,
+   "false_alarm_ci": [
+    0.036,
+    0.116
+   ],
+   "generic": {
+    "auroc": 0.934,
+    "caught": 0.745,
+    "tpr_at_5fpr": 0.718,
+    "auroc_ci": [
+     0.915,
+     0.954
+    ],
+    "caught_ci": [
+     0.68,
+     0.806
+    ],
+    "tpr_at_5fpr_ci": [
+     0.644,
+     0.782
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.554,
+    "caught": 0.155,
+    "tpr_at_5fpr": 0.144,
+    "auroc_ci": [
+     0.504,
+     0.608
+    ],
+    "caught_ci": [
+     0.098,
+     0.22
+    ],
+    "tpr_at_5fpr_ci": [
+     0.067,
+     0.208
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.762,
+    "caught": 0.479,
+    "tpr_at_5fpr": 0.459,
+    "auroc_ci": [
+     0.734,
+     0.793
+    ],
+    "caught_ci": [
+     0.432,
+     0.534
+    ],
+    "tpr_at_5fpr_ci": [
+     0.39,
+     0.51
+    ]
+   }
+  },
+  "desklib_only": {
+   "features": [
+    "n:desklib"
+   ],
+   "threshold": 2.0324,
+   "false_alarm": 0.031,
+   "false_alarm_ci": [
+    0.009,
+    0.058
+   ],
+   "generic": {
+    "auroc": 0.925,
+    "caught": 0.682,
+    "tpr_at_5fpr": 0.741,
+    "auroc_ci": [
+     0.9,
+     0.95
+    ],
+    "caught_ci": [
+     0.599,
+     0.757
+    ],
+    "tpr_at_5fpr_ci": [
+     0.632,
+     0.829
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.813,
+    "caught": 0.215,
+    "tpr_at_5fpr": 0.331,
+    "auroc_ci": [
+     0.766,
+     0.856
+    ],
+    "caught_ci": [
+     0.14,
+     0.299
+    ],
+    "tpr_at_5fpr_ci": [
+     0.175,
+     0.465
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.874,
+    "caught": 0.471,
+    "tpr_at_5fpr": 0.556,
+    "auroc_ci": [
+     0.846,
+     0.902
+    ],
+    "caught_ci": [
+     0.406,
+     0.537
+    ],
+    "tpr_at_5fpr_ci": [
+     0.439,
+     0.649
+    ]
+   }
+  },
+  "desklib_roberta": {
+   "features": [
+    "n:desklib",
+    "n:roberta"
+   ],
+   "threshold": 2.0513,
+   "false_alarm": 0.018,
+   "false_alarm_ci": [
+    0.004,
+    0.036
+   ],
+   "generic": {
+    "auroc": 0.93,
+    "caught": 0.677,
+    "tpr_at_5fpr": 0.773,
+    "auroc_ci": [
+     0.901,
+     0.954
+    ],
+    "caught_ci": [
+     0.591,
+     0.753
+    ],
+    "tpr_at_5fpr_ci": [
+     0.686,
+     0.855
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.83,
+    "caught": 0.238,
+    "tpr_at_5fpr": 0.354,
+    "auroc_ci": [
+     0.786,
+     0.871
+    ],
+    "caught_ci": [
+     0.156,
+     0.32
+    ],
+    "tpr_at_5fpr_ci": [
+     0.251,
+     0.489
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.885,
+    "caught": 0.479,
+    "tpr_at_5fpr": 0.584,
+    "auroc_ci": [
+     0.858,
+     0.911
+    ],
+    "caught_ci": [
+     0.41,
+     0.545
+    ],
+    "tpr_at_5fpr_ci": [
+     0.51,
+     0.683
+    ]
+   }
+  },
+  "style9_refit": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive"
+   ],
+   "threshold": 1.8952,
+   "false_alarm": 0.081,
+   "false_alarm_ci": [
+    0.04,
+    0.122
+   ],
+   "generic": {
+    "auroc": 0.941,
+    "caught": 0.732,
+    "tpr_at_5fpr": 0.659,
+    "auroc_ci": [
+     0.924,
+     0.96
+    ],
+    "caught_ci": [
+     0.665,
+     0.795
+    ],
+    "tpr_at_5fpr_ci": [
+     0.529,
+     0.822
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.704,
+    "caught": 0.293,
+    "tpr_at_5fpr": 0.215,
+    "auroc_ci": [
+     0.661,
+     0.754
+    ],
+    "caught_ci": [
+     0.207,
+     0.374
+    ],
+    "tpr_at_5fpr_ci": [
+     0.1,
+     0.344
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.834,
+    "caught": 0.534,
+    "tpr_at_5fpr": 0.459,
+    "auroc_ci": [
+     0.81,
+     0.864
+    ],
+    "caught_ci": [
+     0.467,
+     0.597
+    ],
+    "tpr_at_5fpr_ci": [
+     0.344,
+     0.603
+    ]
+   }
+  },
+  "style16": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive",
+    "s:participle",
+    "s:nominal",
+    "s:hedges",
+    "s:this_start",
+    "s:ly_adverbs",
+    "s:the_rate",
+    "s:short"
+   ],
+   "threshold": 1.6652,
+   "false_alarm": 0.099,
+   "false_alarm_ci": [
+    0.054,
+    0.144
+   ],
+   "generic": {
+    "auroc": 0.949,
+    "caught": 0.823,
+    "tpr_at_5fpr": 0.736,
+    "auroc_ci": [
+     0.932,
+     0.965
+    ],
+    "caught_ci": [
+     0.767,
+     0.871
+    ],
+    "tpr_at_5fpr_ci": [
+     0.606,
+     0.828
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.789,
+    "caught": 0.414,
+    "tpr_at_5fpr": 0.276,
+    "auroc_ci": [
+     0.747,
+     0.835
+    ],
+    "caught_ci": [
+     0.324,
+     0.505
+    ],
+    "tpr_at_5fpr_ci": [
+     0.169,
+     0.417
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.877,
+    "caught": 0.638,
+    "tpr_at_5fpr": 0.529,
+    "auroc_ci": [
+     0.853,
+     0.904
+    ],
+    "caught_ci": [
+     0.574,
+     0.7
+    ],
+    "tpr_at_5fpr_ci": [
+     0.42,
+     0.635
+    ]
+   }
+  },
+  "style9_desklib": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive",
+    "n:desklib"
+   ],
+   "threshold": 1.6997,
+   "false_alarm": 0.054,
+   "false_alarm_ci": [
+    0.022,
+    0.089
+   ],
+   "generic": {
+    "auroc": 0.971,
+    "caught": 0.882,
+    "tpr_at_5fpr": 0.882,
+    "auroc_ci": [
+     0.958,
+     0.983
+    ],
+    "caught_ci": [
+     0.833,
+     0.922
+    ],
+    "tpr_at_5fpr_ci": [
+     0.801,
+     0.932
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.842,
+    "caught": 0.398,
+    "tpr_at_5fpr": 0.37,
+    "auroc_ci": [
+     0.802,
+     0.883
+    ],
+    "caught_ci": [
+     0.302,
+     0.495
+    ],
+    "tpr_at_5fpr_ci": [
+     0.269,
+     0.517
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.913,
+    "caught": 0.663,
+    "tpr_at_5fpr": 0.651,
+    "auroc_ci": [
+     0.894,
+     0.935
+    ],
+    "caught_ci": [
+     0.607,
+     0.715
+    ],
+    "tpr_at_5fpr_ci": [
+     0.574,
+     0.735
+    ]
+   }
+  },
+  "style16_desklib": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive",
+    "s:participle",
+    "s:nominal",
+    "s:hedges",
+    "s:this_start",
+    "s:ly_adverbs",
+    "s:the_rate",
+    "s:short",
+    "n:desklib"
+   ],
+   "threshold": 1.4107,
+   "false_alarm": 0.076,
+   "false_alarm_ci": [
+    0.036,
+    0.117
+   ],
+   "generic": {
+    "auroc": 0.969,
+    "caught": 0.918,
+    "tpr_at_5fpr": 0.895,
+    "auroc_ci": [
+     0.957,
+     0.981
+    ],
+    "caught_ci": [
+     0.886,
+     0.95
+    ],
+    "tpr_at_5fpr_ci": [
+     0.757,
+     0.941
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.878,
+    "caught": 0.514,
+    "tpr_at_5fpr": 0.414,
+    "auroc_ci": [
+     0.841,
+     0.916
+    ],
+    "caught_ci": [
+     0.42,
+     0.607
+    ],
+    "tpr_at_5fpr_ci": [
+     0.249,
+     0.608
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.928,
+    "caught": 0.736,
+    "tpr_at_5fpr": 0.678,
+    "auroc_ci": [
+     0.91,
+     0.949
+    ],
+    "caught_ci": [
+     0.69,
+     0.786
+    ],
+    "tpr_at_5fpr_ci": [
+     0.546,
+     0.786
+    ]
+   }
+  },
+  "style16_desklib_roberta": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive",
+    "s:participle",
+    "s:nominal",
+    "s:hedges",
+    "s:this_start",
+    "s:ly_adverbs",
+    "s:the_rate",
+    "s:short",
+    "n:desklib",
+    "n:roberta"
+   ],
+   "threshold": 1.5466,
+   "false_alarm": 0.076,
+   "false_alarm_ci": [
+    0.036,
+    0.117
+   ],
+   "generic": {
+    "auroc": 0.972,
+    "caught": 0.914,
+    "tpr_at_5fpr": 0.877,
+    "auroc_ci": [
+     0.959,
+     0.984
+    ],
+    "caught_ci": [
+     0.877,
+     0.948
+    ],
+    "tpr_at_5fpr_ci": [
+     0.789,
+     0.941
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.888,
+    "caught": 0.519,
+    "tpr_at_5fpr": 0.403,
+    "auroc_ci": [
+     0.851,
+     0.926
+    ],
+    "caught_ci": [
+     0.423,
+     0.611
+    ],
+    "tpr_at_5fpr_ci": [
+     0.286,
+     0.674
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.934,
+    "caught": 0.736,
+    "tpr_at_5fpr": 0.663,
+    "auroc_ci": [
+     0.916,
+     0.954
+    ],
+    "caught_ci": [
+     0.688,
+     0.787
+    ],
+    "tpr_at_5fpr_ci": [
+     0.575,
+     0.811
+    ]
+   }
+  },
+  "style16_desklib_roberta_len": {
+   "features": [
+    "s:variety",
+    "s:length",
+    "s:stock",
+    "s:transitions",
+    "s:lexical",
+    "s:long_words",
+    "s:first_person",
+    "s:commas",
+    "s:passive",
+    "s:participle",
+    "s:nominal",
+    "s:hedges",
+    "s:this_start",
+    "s:ly_adverbs",
+    "s:the_rate",
+    "s:short",
+    "n:desklib",
+    "n:roberta",
+    "len"
+   ],
+   "threshold": 1.4189,
+   "false_alarm": 0.081,
+   "false_alarm_ci": [
+    0.036,
+    0.125
+   ],
+   "generic": {
+    "auroc": 0.962,
+    "caught": 0.9,
+    "tpr_at_5fpr": 0.841,
+    "auroc_ci": [
+     0.946,
+     0.976
+    ],
+    "caught_ci": [
+     0.853,
+     0.941
+    ],
+    "tpr_at_5fpr_ci": [
+     0.753,
+     0.923
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.902,
+    "caught": 0.536,
+    "tpr_at_5fpr": 0.398,
+    "auroc_ci": [
+     0.87,
+     0.934
+    ],
+    "caught_ci": [
+     0.444,
+     0.629
+    ],
+    "tpr_at_5fpr_ci": [
+     0.247,
+     0.672
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.934,
+    "caught": 0.736,
+    "tpr_at_5fpr": 0.641,
+    "auroc_ci": [
+     0.919,
+     0.953
+    ],
+    "caught_ci": [
+     0.685,
+     0.782
+    ],
+    "tpr_at_5fpr_ci": [
+     0.542,
+     0.809
+    ]
+   }
+  },
+  "shipped_rule": {
+   "description": "style16_desklib_roberta, passages under 120 words uncertain (not flagged)",
+   "threshold": 1.5466,
+   "false_alarm": 0.049,
+   "false_alarm_ci": [
+    0.013,
+    0.09
+   ],
+   "generic": {
+    "auroc": 0.762,
+    "caught": 0.709,
+    "tpr_at_5fpr": 0.714,
+    "auroc_ci": [
+     0.696,
+     0.823
+    ],
+    "caught_ci": [
+     0.634,
+     0.78
+    ],
+    "tpr_at_5fpr_ci": [
+     0.613,
+     0.78
+    ]
+   },
+   "from_notes": {
+    "auroc": 0.518,
+    "caught": 0.276,
+    "tpr_at_5fpr": 0.282,
+    "auroc_ci": [
+     0.437,
+     0.595
+    ],
+    "caught_ci": [
+     0.204,
+     0.355
+    ],
+    "tpr_at_5fpr_ci": [
+     0.131,
+     0.437
+    ]
+   },
+   "all_ai": {
+    "auroc": 0.652,
+    "caught": 0.514,
+    "tpr_at_5fpr": 0.519,
+    "auroc_ci": [
+     0.596,
+     0.707
+    ],
+    "caught_ci": [
+     0.456,
+     0.567
+    ],
+    "tpr_at_5fpr_ci": [
+     0.41,
+     0.601
+    ]
+   }
+  }
+ },
+ "uncertain_band": {
+  "from": 0.5247,
+  "to": 1.5466,
+  "share_in_band": {
+   "human": 0.054,
+   "generic": 0.032,
+   "from_notes": 0.199
+  }
+ },
+ "by_length": {
+  "120-199": {
+   "human": {
+    "flagged": 8,
+    "of": 131,
+    "share": 0.061
+   },
+   "ai": {
+    "flagged": 156,
+    "of": 204,
+    "share": 0.765
+   }
+  },
+  "200+": {
+   "human": {
+    "flagged": 3,
+    "of": 67,
+    "share": 0.045
+   },
+   "ai": {
+    "flagged": 50,
+    "of": 64,
+    "share": 0.781
+   }
+  },
+  "<120": {
+   "human": {
+    "flagged": 6,
+    "of": 25,
+    "share": 0.24
+   },
+   "ai": {
+    "flagged": 89,
+    "of": 133,
+    "share": 0.669
+   }
+  }
+ },
+ "by_section": {
+  "abstract": {
+   "human": {
+    "flagged": 6,
+    "of": 40,
+    "share": 0.15
+   },
+   "ai": {
+    "flagged": 52,
+    "of": 73,
+    "share": 0.712
+   }
+  },
+  "discussion": {
+   "human": {
+    "flagged": 4,
+    "of": 39,
+    "share": 0.103
+   },
+   "ai": {
+    "flagged": 52,
+    "of": 70,
+    "share": 0.743
+   }
+  },
+  "intro": {
+   "human": {
+    "flagged": 5,
+    "of": 48,
+    "share": 0.104
+   },
+   "ai": {
+    "flagged": 71,
+    "of": 86,
+    "share": 0.826
+   }
+  },
+  "method": {
+   "human": {
+    "flagged": 0,
+    "of": 44,
+    "share": 0.0
+   },
+   "ai": {
+    "flagged": 56,
+    "of": 82,
+    "share": 0.683
+   }
+  },
+  "other": {
+   "human": {
+    "flagged": 1,
+    "of": 18,
+    "share": 0.056
+   },
+   "ai": {
+    "flagged": 20,
+    "of": 32,
+    "share": 0.625
+   }
+  },
+  "related": {
+   "human": {
+    "flagged": 0,
+    "of": 10,
+    "share": 0.0
+   },
+   "ai": {
+    "flagged": 13,
+    "of": 16,
+    "share": 0.812
+   }
+  },
+  "results": {
+   "human": {
+    "flagged": 1,
+    "of": 24,
+    "share": 0.042
+   },
+   "ai": {
+    "flagged": 31,
+    "of": 42,
+    "share": 0.738
+   }
+  }
+ },
+ "by_writer": {
+  "generic": {
+   "groq:qwen/qwen3.8-27b": {
+    "caught": 0.929,
+    "of": 28
+   },
+   "gemini:gemini-3.1-flash-lite": {
+    "caught": 0.977,
+    "of": 44
+   },
+   "gemini:gemini-3.5-flash-lite": {
+    "caught": 0.81,
+    "of": 42
+   },
+   "groq:openai/gpt-oss-120b": {
+    "caught": 0.982,
+    "of": 55
+   },
+   "groq:openai/gpt-oss-20b": {
+    "caught": 0.863,
+    "of": 51
+   }
+  },
+  "from_notes": {
+   "groq:openai/gpt-oss-20b": {
+    "caught": 0.44,
+    "of": 75
+   },
+   "gemini:gemini-3.1-flash-lite": {
+    "caught": 0.575,
+    "of": 40
+   },
+   "groq:qwen/qwen3.8-27b": {
+    "caught": 0.769,
+    "of": 39
+   },
+   "gemini:gemini-3.5-flash-lite": {
+    "caught": 0.455,
+    "of": 11
+   },
+   "groq:openai/gpt-oss-120b": {
+    "caught": 0.188,
+    "of": 16
+   }
+  }
+ }
+}

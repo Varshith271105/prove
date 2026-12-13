@@ -1,0 +1,11 @@
+{
+  "extends": "base",
+  "name": "Springer LNCS / proceedings (llncs, svproc)",
+  "source": "Springer proceedings author guidelines (LNCS)",
+  "columns": 1,
+  "font_size": 10,
+  "abstract": {"min_words": 150, "max_words": 250},
+  "keywords": {"min": 3, "max": 6, "style": "keywords"},
+  "table_captions": "above",
+  "vertical_rules": false
+}

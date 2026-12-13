@@ -1,0 +1,19 @@
+.env
+.venv/
+tools/
+__pycache__/
+*.pyc
+outputs/
+.cache/
+.pytest_cache/
+*.egg-info/
+node_modules/
+web/dist/
+.playwright-mcp/
+
+# scratch and local tool state
+.impeccable/review/
+.impeccable/mocks/
+.claude/settings.local.json
+*.sqlite
+*.sqlite-*

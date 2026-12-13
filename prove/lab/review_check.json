@@ -1,0 +1,549 @@
+{
+ "version": 5,
+ "status": "partial: development set complete; the held-out test run could not be made because the free Gemini daily quota (shared with other jobs) ran out. Test numbers below are therefore not available; nothing was tuned on the test papers.",
+ "source": "ICLR 2026 public reviews and decisions (OpenReview, via the JerMa88/ICLR_Peer_Reviews_2026 mirror); LaTeX of each paper's first arXiv version, posted by December 2025 (before the 22 January 2026 decisions); authors and acknowledgements removed",
+ "sets": {
+  "dev": {
+   "papers": 36,
+   "reviewed": 35,
+   "accepted": 18
+  },
+  "test": {
+   "papers": 40,
+   "reviewed_v5": 0,
+   "reviewed_v4": 5
+  }
+ },
+ "before": {
+  "dev": {
+   "papers": 35,
+   "accepted": 18,
+   "accept_vs_reject": 0.714,
+   "accuracy": 0.6,
+   "rank_agreement": 0.48,
+   "human_rank_agreement": -0.306,
+   "human_accept_vs_reject": 0.582,
+   "human_accuracy": 0.543,
+   "rating_error": 0.969,
+   "rating_gap": 0.873,
+   "points_covered": 0.088,
+   "human_points_covered": 0.127,
+   "our_points": 2.4,
+   "human_points": 4.5,
+   "quotes_not_in_paper": 1.03
+  },
+  "test": null
+ },
+ "raw_v5": {
+  "dev": {
+   "papers": 35,
+   "accepted": 18,
+   "accept_vs_reject": 0.681,
+   "accuracy": 0.629,
+   "rank_agreement": 0.444,
+   "human_rank_agreement": -0.306,
+   "human_accept_vs_reject": 0.582,
+   "human_accuracy": 0.543,
+   "rating_error": 0.988,
+   "rating_gap": 0.95,
+   "points_covered": 0.105,
+   "human_points_covered": 0.127,
+   "our_points": 3.0,
+   "human_points": 4.5,
+   "quotes_not_in_paper": 5.97
+  },
+  "test": null
+ },
+ "after": {
+  "dev": {
+   "papers": 35,
+   "accepted": 18,
+   "accept_vs_reject": 0.755,
+   "accuracy": 0.629,
+   "rank_agreement": 0.579,
+   "human_rank_agreement": -0.306,
+   "human_accept_vs_reject": 0.582,
+   "human_accuracy": 0.543,
+   "rating_error": 0.458,
+   "rating_gap": 0.0,
+   "points_covered": 0.105,
+   "human_points_covered": 0.127,
+   "our_points": 3.0,
+   "human_points": 4.5,
+   "quotes_not_in_paper": 5.97,
+   "note": "chances leave-one-out (each paper predicted by a model fitted on the others); rating map in-sample"
+  },
+  "test": null
+ },
+ "single_signals_dev": {
+  "rating": {
+   "auc": 0.681,
+   "rank_agreement": 0.444
+  },
+  "accept_probability": {
+   "auc": 0.721,
+   "rank_agreement": 0.535
+  },
+  "checks": {
+   "auc": 0.556,
+   "rank_agreement": 0.172
+  },
+  "majors": {
+   "auc": 0.266,
+   "rank_agreement": -0.388
+  },
+  "criterion:soundness": {
+   "auc": 0.683,
+   "rank_agreement": 0.449
+  },
+  "criterion:presentation": {
+   "auc": 0.668,
+   "rank_agreement": 0.515
+  },
+  "criterion:contribution": {
+   "auc": 0.528,
+   "rank_agreement": 0.191
+  }
+ },
+ "chosen": {
+  "ideas": [
+   "criterion scores",
+   "confirmed major weaknesses"
+  ],
+  "features": [
+   "criterion:soundness",
+   "criterion:presentation",
+   "criterion:contribution",
+   "majors"
+  ],
+  "dev_auc": 0.755,
+  "dev_accuracy": 0.629
+ },
+ "ideas": [
+  {
+   "ideas": [
+    "criterion scores",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "majors"
+   ],
+   "dev_auc": 0.755,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "criterion scores",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "rating",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "majors"
+   ],
+   "dev_auc": 0.755,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "criterion scores",
+    "evidence checks",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "checks",
+    "majors"
+   ],
+   "dev_auc": 0.748,
+   "dev_accuracy": 0.657
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "reviewers' chance of acceptance",
+    "criterion scores",
+    "evidence checks",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "rating",
+    "accept_probability",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "checks",
+    "majors"
+   ],
+   "dev_auc": 0.729,
+   "dev_accuracy": 0.657
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "criterion scores",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "accept_probability",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "majors"
+   ],
+   "dev_auc": 0.722,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "accept_probability",
+    "majors"
+   ],
+   "dev_auc": 0.699,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "evidence checks",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "accept_probability",
+    "checks",
+    "majors"
+   ],
+   "dev_auc": 0.698,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "evidence checks",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "rating",
+    "checks",
+    "majors"
+   ],
+   "dev_auc": 0.683,
+   "dev_accuracy": 0.6
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "rating",
+    "majors"
+   ],
+   "dev_auc": 0.676,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "reviewers' chance of acceptance",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "rating",
+    "accept_probability",
+    "majors"
+   ],
+   "dev_auc": 0.67,
+   "dev_accuracy": 0.6
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "criterion scores",
+    "evidence checks"
+   ],
+   "features": [
+    "rating",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "checks"
+   ],
+   "dev_auc": 0.66,
+   "dev_accuracy": 0.543
+  },
+  {
+   "ideas": [
+    "criterion scores",
+    "evidence checks"
+   ],
+   "features": [
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "checks"
+   ],
+   "dev_auc": 0.657,
+   "dev_accuracy": 0.543
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance"
+   ],
+   "features": [
+    "accept_probability"
+   ],
+   "dev_auc": 0.647,
+   "dev_accuracy": 0.571
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "criterion scores",
+    "evidence checks"
+   ],
+   "features": [
+    "accept_probability",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution",
+    "checks"
+   ],
+   "dev_auc": 0.642,
+   "dev_accuracy": 0.571
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "evidence checks"
+   ],
+   "features": [
+    "accept_probability",
+    "checks"
+   ],
+   "dev_auc": 0.627,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "reviewers' chance of acceptance"
+   ],
+   "features": [
+    "rating",
+    "accept_probability"
+   ],
+   "dev_auc": 0.618,
+   "dev_accuracy": 0.571
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "reviewers' chance of acceptance",
+    "evidence checks"
+   ],
+   "features": [
+    "rating",
+    "accept_probability",
+    "checks"
+   ],
+   "dev_auc": 0.618,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "majors"
+   ],
+   "dev_auc": 0.614,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "evidence checks",
+    "confirmed major weaknesses"
+   ],
+   "features": [
+    "checks",
+    "majors"
+   ],
+   "dev_auc": 0.609,
+   "dev_accuracy": 0.629
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "evidence checks"
+   ],
+   "features": [
+    "rating",
+    "checks"
+   ],
+   "dev_auc": 0.582,
+   "dev_accuracy": 0.571
+  },
+  {
+   "ideas": [
+    "criterion scores"
+   ],
+   "features": [
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution"
+   ],
+   "dev_auc": 0.578,
+   "dev_accuracy": 0.371
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "criterion scores"
+   ],
+   "features": [
+    "rating",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution"
+   ],
+   "dev_auc": 0.578,
+   "dev_accuracy": 0.371
+  },
+  {
+   "ideas": [
+    "reviewers' chance of acceptance",
+    "criterion scores"
+   ],
+   "features": [
+    "accept_probability",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution"
+   ],
+   "dev_auc": 0.578,
+   "dev_accuracy": 0.371
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)",
+    "reviewers' chance of acceptance",
+    "criterion scores"
+   ],
+   "features": [
+    "rating",
+    "accept_probability",
+    "criterion:soundness",
+    "criterion:presentation",
+    "criterion:contribution"
+   ],
+   "dev_auc": 0.578,
+   "dev_accuracy": 0.371
+  },
+  {
+   "ideas": [
+    "panel rating (anchored rubric)"
+   ],
+   "features": [
+    "rating"
+   ],
+   "dev_auc": 0.444,
+   "dev_accuracy": 0.657
+  },
+  {
+   "ideas": [
+    "evidence checks"
+   ],
+   "features": [
+    "checks"
+   ],
+   "dev_auc": 0.0,
+   "dev_accuracy": 0.286
+  }
+ ],
+ "not_measured": {
+  "pairwise vs reference papers": "implemented; only 8 of 35 development papers compared before the quota ran out",
+  "novelty from literature search": "not implemented in this round"
+ },
+ "cost": {
+  "tokens_per_paper": 79196,
+  "calls_per_paper": 7.0,
+  "v4_tokens_per_paper": 76385,
+  "models": "gemini-3.5-flash-lite and gemini-3.1-flash-lite (the larger Gemini models were out of quota)",
+  "note": "every call counted, cached or not; four characters a token where the service does not say"
+ },
+ "debias": {
+  "length_vs_panel_rating": 0.389,
+  "length_vs_calibrated_chance": 0.522,
+  "length_vs_real_rating": 0.505,
+  "same_model_confirm": 0.226,
+  "same_model_votes": 159,
+  "other_model_confirm": 0.23,
+  "other_model_votes": 265
+ },
+ "calibration": {
+  "venue": "ICLR, the International Conference on Learning Representations",
+  "features": [
+   "criterion:soundness",
+   "criterion:presentation",
+   "criterion:contribution",
+   "majors"
+  ],
+  "mean": [
+   0.641238,
+   0.701429,
+   0.66981,
+   1.285714
+  ],
+  "sd": [
+   0.109782,
+   0.07393,
+   0.018326,
+   1.084209
+  ],
+  "weights": [
+   0.282021,
+   0.818024,
+   0.074256,
+   -0.829919
+  ],
+  "bias": 0.076706,
+  "l2": 1.0,
+  "rating": {
+   "slope": 0.283573,
+   "intercept": 4.838248
+  },
+  "train_rate": 0.5143,
+  "base_rate": 0.275,
+  "note": "fitted on 35 ICLR 2026 development papers"
+ },
+ "references": [],
+ "papers": 35,
+ "accepted": 18,
+ "accept_vs_reject": 0.755,
+ "accuracy": 0.629,
+ "rank_agreement": 0.579,
+ "human_rank_agreement": -0.306,
+ "human_accept_vs_reject": 0.582,
+ "human_accuracy": 0.543,
+ "rating_error": 0.458,
+ "rating_gap": 0.0,
+ "points_covered": 0.105,
+ "human_points_covered": 0.127,
+ "our_points": 3.0,
+ "human_points": 4.5,
+ "quotes_not_in_paper": 5.97,
+ "measured_on": "development set, leave-one-out"
+}
