@@ -1,0 +1,21 @@
+# nothing secret, local or rebuildable goes into the image
+.env
+.env.*
+.git
+.github
+.claude
+.impeccable
+.playwright-mcp
+.venv
+.cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+**/*.sqlite*
+node_modules
+web/dist
+outputs
+tools
+benchmarks
+tests

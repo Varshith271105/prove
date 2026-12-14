@@ -39,6 +39,25 @@ Copy `.env.example` to `.env` and add your keys. For PDFs, put
 `tools\tectonic\tectonic.exe` (`tools/tectonic/tectonic` elsewhere), or have `latexmk` on PATH. Check the archive
 against the SHA-256 published on the release page before unpacking it.
 
+## Docker
+
+Needs only Docker with Compose 2.24 or newer, on an x86-64 machine. Redis, the worker, the LaTeX engine and the
+sandbox are all included.
+
+```powershell
+docker compose up -d --build
+```
+
+Accounts are on in Docker, so make the first administrator (it asks for a password):
+
+```powershell
+docker compose exec app node scripts/accounts.ts add you@example.org "Your name" --admin
+```
+
+Then open http://localhost:8600. Papers, accounts and downloads are kept in Docker volumes; `docker compose down`
+keeps them, `docker compose down -v` deletes them. To let other people reach it, put an HTTPS reverse proxy in front
+and set `PROVE_PUBLIC_HOSTS` and `PROVE_TRUST_PROXY` in `.env` (see "Settings").
+
 ## Use
 
 ### Web app

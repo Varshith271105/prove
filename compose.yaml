@@ -1,0 +1,47 @@
+# Everything Prove needs, started together: docker compose up -d --build   (see README, "Docker")
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    platform: linux/amd64
+    init: true
+    depends_on:
+      redis:
+        condition: service_healthy
+    # only this computer can reach it; put an HTTPS reverse proxy in front to open it to others
+    ports: ["127.0.0.1:${PROVE_PORT:-8600}:8600"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0 # inside the container; the server only allows this with accounts on
+      PORT: "8600"
+      PROVE_AUTH: "on"
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - outputs:/app/outputs # papers and accounts
+      - cache:/app/.cache # downloaded LaTeX packages and models
+    # LaTeX and generated code run inside bubblewrap, which needs to create namespaces that Docker blocks by default.
+    # This loosens the container's own limits so the inner sandbox works.
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - systempaths=unconfined
+      - no-new-privileges:true
+    cap_drop: [ALL] # the app runs as an ordinary user and needs none
+    restart: unless-stopped
+
+volumes:
+  redis:
+  outputs:
+  cache:
