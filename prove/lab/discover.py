@@ -240,11 +240,9 @@ def candidates(brief_, lanes, use=LANES, own=lambda _name: False, max_queries=5,
     queries = brief_["queries"][:max_queries]
     jobs = {"s2_search": (lanes.s2_search, queries), "s2_snippets": (lanes.s2_snippets, brief_["claims"][:max_claims]),
             "arxiv": (lanes.arxiv, queries[:3]),  # arXiv asks for one request every three seconds
-            "openalex": (lanes.openalex_search, queries), "crossref": (lanes.crossref_search, queries),
-            # the web: a few topic searches, and exact phrases of the paper's most distinctive sentences
-            "web": (lanes.web, queries[:3] + [f'"{p}"' for p in brief_.get("phrases", [])[:6]])}
-    if not os.environ.get("TAVILY_API_KEY", "").strip():
-        jobs.pop("web")
+            "openalex": (lanes.openalex_search, queries), "crossref": (lanes.crossref_search, queries)}
+    if os.environ.get("TAVILY_API_KEY", "").strip():  # the web: a few topic searches, and exact phrases of the paper's
+        jobs["web"] = (lanes.web, queries[:3] + [f'"{p}"' for p in brief_.get("phrases", [])[:6]])  # own sentences
     jobs = {lane: job for lane, job in jobs.items() if lane in use}
 
     def run(lane):
