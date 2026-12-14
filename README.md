@@ -44,6 +44,12 @@ against the SHA-256 published on the release page before unpacking it.
 Needs only Docker with Compose 2.24 or newer, on an x86-64 machine. Redis, the worker, the LaTeX engine and the
 sandbox are all included.
 
+First add a long random password to `.env`, letters and digits only (no spaces or symbols):
+
+```
+REDIS_PASSWORD=
+```
+
 ```powershell
 docker compose up -d --build
 ```

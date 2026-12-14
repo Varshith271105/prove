@@ -2,7 +2,10 @@
 services:
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    # a password, because sandboxed jobs that have the network could otherwise write into the queue
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}" # for the health check
     volumes: [redis:/data]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -27,7 +30,7 @@ services:
       HOST: 0.0.0.0 # inside the container; the server only allows this with accounts on
       PORT: "8600"
       PROVE_AUTH: "on"
-      REDIS_URL: redis://redis:6379
+      REDIS_URL: "redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@redis:6379"
     volumes:
       - outputs:/app/outputs # papers and accounts
       - cache:/app/.cache # downloaded LaTeX packages and models
