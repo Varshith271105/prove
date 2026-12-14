@@ -14,8 +14,8 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import * as connect from "./connect.ts";
 
 export const NAMES = ["GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
-  "MISTRAL_API_KEY", "CEREBRAS_API_KEY", "DEEPSEEK_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY"] as const;
-export const MODEL_KEYS = NAMES.filter((n) => n !== "SEMANTIC_SCHOLAR_API_KEY" && n !== "OPENALEX_API_KEY");
+  "MISTRAL_API_KEY", "CEREBRAS_API_KEY", "DEEPSEEK_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY", "TAVILY_API_KEY"] as const;
+export const MODEL_KEYS = NAMES.filter((n) => !["SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY", "TAVILY_API_KEY"].includes(n));
 export type Keys = Partial<Record<(typeof NAMES)[number], string>>;
 export const HEADER = "x-prove-keys";
 const VALUE = /^[\x21-\x7e]{8,300}$/; // printable ASCII, no spaces: what every provider's keys look like

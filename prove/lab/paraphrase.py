@@ -51,8 +51,8 @@ def open_text(record, scholar, open_full_text=None):
     """Sentences of a candidate's full text, or [] when none is open. arXiv LaTeX first, then the open-access copy."""
     from . import arxiv
 
-    text = ""
-    if record.get("arxiv"):
+    text = record.get("web_text") or ""  # a web page's text, as the web search returned it
+    if not text and record.get("arxiv"):
         try:
             tex = arxiv.source(record["arxiv"])
             if tex and r"\includepdf" not in tex and len(tex) > 2000:
@@ -116,6 +116,8 @@ def check(sents, title, scholar, embed_fn, own=lambda _name: False, router=None,
     """{"sources": {title: evidence}, "brief": ..., "coverage": ...}. `skip`: titles already opened by overlap.measure."""
     lanes = lanes or discover.Lanes(scholar)
     brief = discover.brief(title, sents, router)
+    # exact phrases for the web lane: the paper's longest sentences, cut to a searchable length
+    brief["phrases"] = [" ".join(s.split()[:24]) for s in sorted(sents, key=lambda s: -len(s.split()))[:6] if len(s.split()) >= 12]
     found, asked, failed = discover.candidates(brief, lanes, use=use, own=own)
     mine = embed_fn(sents)
     ranked = []

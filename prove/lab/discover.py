@@ -15,6 +15,7 @@ checker (K-Rohit-Reddy/Sankalan, MIT); written for Prove.
 """
 import hashlib
 import json
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -126,8 +127,9 @@ def _inverted(index):
 class Lanes:
     """The search lanes. `scholar` is prove.scholar.Scholar (paced at one request a second)."""
 
-    def __init__(self, scholar, get=requests.get, arxiv_search=None):
+    def __init__(self, scholar, get=requests.get, arxiv_search=None, post=requests.post):
         self.scholar = scholar
+        self.post = post
         self.openalex = _Cached("openalex", get, pause=0.2)
         self.crossref = _Cached("crossref", get, pause=0.2)
         if arxiv_search is None:
@@ -188,7 +190,33 @@ class Lanes:
                  "doi": item.get("DOI")} for item in (body.get("message") or {}).get("items") or []]
 
 
-LANES = ("s2_search", "s2_snippets", "arxiv", "openalex", "crossref")
+    def web(self, query):
+        """The open web through Tavily (only with TAVILY_API_KEY): pages, blogs and course notes that no paper index
+        holds. A quoted query is an exact-phrase search, for text copied from a web page. Each search costs one credit.
+        The page's own text comes back with the answer, so nothing is fetched from the address it names."""
+        key = os.environ.get("TAVILY_API_KEY", "").strip()
+        if not key:
+            return []
+        try:
+            rsp = self.post("https://api.tavily.com/search", json={"query": query[:400], "max_results": 5,
+                                                                    "include_raw_content": "text", "search_depth": "basic"},
+                            headers={"Authorization": f"Bearer {key}"}, timeout=40)
+        except requests.RequestException as exc:
+            log(f"   ! web search failed: {str(exc)[:80]}")
+            return None
+        if rsp.status_code != 200:
+            log(f"   ! web search answered {rsp.status_code}")
+            return None
+        out = []
+        for hit in (rsp.json().get("results") or []):
+            url = hit.get("url") or ""
+            arxiv_id = re.search(r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})", url)
+            out.append({"title": hit.get("title") or url, "abstract": hit.get("content") or "", "url": url,
+                        "arxiv": arxiv_id.group(1) if arxiv_id else None, "web_text": (hit.get("raw_content") or "")[:200_000]})
+        return out
+
+
+LANES = ("s2_search", "s2_snippets", "arxiv", "openalex", "crossref", "web")
 
 
 def candidates(brief_, lanes, use=LANES, own=lambda _name: False, max_queries=5, max_claims=4):
@@ -201,7 +229,7 @@ def candidates(brief_, lanes, use=LANES, own=lambda _name: False, max_queries=5,
             return
         key = next((k for k in merged if similarity(k, title) > 0.92), title)
         entry = merged.setdefault(key, {"title": key, "abstract": "", "found_by": [], "snippets": []})
-        for field in ("abstract", "corpus_id", "arxiv", "doi"):
+        for field in ("abstract", "corpus_id", "arxiv", "doi", "url", "web_text"):
             if record.get(field) and not entry.get(field):
                 entry[field] = record[field]
         if record.get("snippet"):
@@ -212,7 +240,11 @@ def candidates(brief_, lanes, use=LANES, own=lambda _name: False, max_queries=5,
     queries = brief_["queries"][:max_queries]
     jobs = {"s2_search": (lanes.s2_search, queries), "s2_snippets": (lanes.s2_snippets, brief_["claims"][:max_claims]),
             "arxiv": (lanes.arxiv, queries[:3]),  # arXiv asks for one request every three seconds
-            "openalex": (lanes.openalex_search, queries), "crossref": (lanes.crossref_search, queries)}
+            "openalex": (lanes.openalex_search, queries), "crossref": (lanes.crossref_search, queries),
+            # the web: a few topic searches, and exact phrases of the paper's most distinctive sentences
+            "web": (lanes.web, queries[:3] + [f'"{p}"' for p in brief_.get("phrases", [])[:6]])}
+    if not os.environ.get("TAVILY_API_KEY", "").strip():
+        jobs.pop("web")
     jobs = {lane: job for lane, job in jobs.items() if lane in use}
 
     def run(lane):

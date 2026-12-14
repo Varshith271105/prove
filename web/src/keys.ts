@@ -7,6 +7,7 @@ export const KEY_FIELDS = [
   { name: "OPENAI_API_KEY", label: "OpenAI", help: "Paid key from platform.openai.com", url: "https://platform.openai.com/api-keys", model: true },
   { name: "OPENROUTER_API_KEY", label: "OpenRouter", help: "Key from openrouter.ai", url: "https://openrouter.ai/keys", model: true },
   { name: "SEMANTIC_SCHOLAR_API_KEY", label: "Semantic Scholar", help: "Free and strongly recommended: without it, plagiarism checks are slow and often inconclusive", url: "https://www.semanticscholar.org/product/api", model: false },
+  { name: "TAVILY_API_KEY", label: "Tavily web search", help: "Free tier, optional: lets the plagiarism check search the open web (blogs, course notes, copied pages)", url: "https://app.tavily.com/", model: false },
   { name: "OPENALEX_API_KEY", label: "OpenAlex", help: "Free, optional: higher daily limit for the journal finder", url: "https://openalex.org/", model: false },
 ] as const;
 

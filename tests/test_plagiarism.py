@@ -434,3 +434,29 @@ def test_semantic_scholar_is_rested_after_repeated_refusals():
     now[0] += 601
     sc._get("/paper/search", {"query": "e"})
     assert len(calls) > made and s2.RETRIES  # tried again after the rest
+
+
+def test_web_lane_searches_only_with_a_key_and_keeps_the_page_text(monkeypatch):
+    from prove.lab import discover
+
+    asked = []
+
+    class Reply:
+        status_code = 200
+
+        def json(self):
+            return {"results": [{"title": "Kalman filter - Wikipedia", "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+                                 "content": "In statistics, Kalman filtering is an algorithm...", "raw_content": "Full page text."},
+                                {"title": "A paper", "url": "https://arxiv.org/abs/1706.03762v7", "content": "abstract"}]}
+
+    lanes = discover.Lanes(scholar=None, arxiv_search=lambda *a, **k: [], post=lambda url, **k: asked.append(k["json"]["query"]) or Reply())
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    assert lanes.web("kalman filter") == [] and asked == []  # no key: no request, no credit spent
+    monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")
+    found = lanes.web('"an algorithm that uses a series of measurements"')
+    assert found[0]["web_text"] == "Full page text." and found[0]["url"].startswith("https://en.wikipedia.org")
+    assert found[1]["arxiv"] == "1706.03762"
+    brief = {"queries": ["kalman filter estimation"], "claims": [], "phrases": ["an algorithm that uses a series of measurements"]}
+    merged, n, failed = discover.candidates(brief, lanes, use=("web",))
+    assert any(q.startswith('"') for q in asked)  # exact-phrase searches are quoted
+    assert "Kalman filter - Wikipedia" in merged and merged["Kalman filter - Wikipedia"]["web_text"] == "Full page text."

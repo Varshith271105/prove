@@ -113,6 +113,7 @@ VARIANTS = {  # name -> overlap.measure(deep=...): the full checker and the abla
     "no_windows": {"use_windows": False},
     "no_rename": {"rename": False},
     "s2_only": {"use": ("s2_search", "s2_snippets")},
+    "no_web": {"use": ("s2_search", "s2_snippets", "arxiv", "openalex", "crossref")},
     "no_snippets": {"use": ("s2_search", "arxiv", "openalex", "crossref")},
     "no_arxiv": {"use": ("s2_search", "s2_snippets", "openalex", "crossref")},
     "no_openalex_crossref": {"use": ("s2_search", "s2_snippets", "arxiv")},
