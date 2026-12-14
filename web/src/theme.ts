@@ -9,9 +9,9 @@ const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 export function themeChoice(): ThemeChoice {
   try {
     const saved = localStorage.getItem(KEY);
-    return saved === "light" || saved === "dark" ? saved : "system";
+    return saved === "system" || saved === "dark" ? saved : "light"; // the blue table and white paper is the look
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -30,8 +30,7 @@ export function applyTheme(): void {
 
 export function setThemeChoice(choice: ThemeChoice): void {
   try {
-    if (choice === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, choice);
+        localStorage.setItem(KEY, choice);
   } catch {
     // private browsing: the choice lasts for this page
   }

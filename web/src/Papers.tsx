@@ -3,6 +3,7 @@ import type { RunDetail, RunEvent, RunSummary } from "../../shared/types.ts";
 import { api, Capsule, duration, emitLive, Failure, Link, navigate, setLive, Skeleton, StatusTag, useApi, useNow, when } from "./lib.tsx";
 import { Readiness, Steer } from "./Steer.tsx";
 import { Lobes } from "./Lobes.tsx";
+import { PageTurn } from "./Mark.tsx";
 import { Results } from "./Results.tsx";
 import { Home } from "./Home.tsx";
 import { PaperScene } from "./three/PaperScene.tsx";
@@ -109,7 +110,7 @@ function Paper({ id, listChanged }: { id: string; listChanged: () => void }) {
     <>
       <header className="paper-head">
         <div className="paper-head-text">
-          <Link to="/" className="back">All papers</Link>
+          <Link to="/papers" className="back">All papers</Link>
           <h1>{run.title}</h1>
           <p>
             <StatusTag status={run.status} />
@@ -213,7 +214,7 @@ function HomeSkeleton() {
   return (
     <div className="skeleton-home" role="status" aria-label="Loading your papers">
       <header className="home-head"><h1>Your papers</h1></header>
-      <div className="skeleton-block skeleton-gallery" />
+      <div className="skeleton-gallery"><PageTurn label="Fetching your pages" /></div>
       <Skeleton lines={5} />
     </div>
   );
@@ -225,7 +226,7 @@ function PaperSkeleton() {
     <div className="skeleton-paper" role="status" aria-label="Loading the paper">
       <div className="paper-head">
         <Skeleton lines={4} />
-        <div className="skeleton-block skeleton-stack" />
+        <div className="skeleton-stack"><PageTurn label="Opening the paper" /></div>
       </div>
       <Skeleton lines={6} />
     </div>

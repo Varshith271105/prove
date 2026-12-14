@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { RunSummary } from "../../shared/types.ts";
 import { Lobes } from "./Lobes.tsx";
 import { Link, navigate, StatusTag, when } from "./lib.tsx";
+import { openPaper } from "./morph.ts";
 import { PaperScene } from "./three/PaperScene.tsx";
 
 const LIVE = new Set(["running", "queued", "paused"]);
@@ -36,8 +37,11 @@ export function Home({ runs }: { runs: RunSummary[] }) {
       ))}
 
       {finished.length > 0 && (
-        <section className="gallery reveal" aria-label="Finished papers">
-          <PaperScene mode="gallery" pages={pages} active={active} onPick={(i) => (i === active ? navigate(`/papers/${finished[i]!.id}`) : setActive(i))}
+        <section className="gallery reveal" aria-label="Finished papers" onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") setActive((active + finished.length - 1) % finished.length);
+          if (e.key === "ArrowRight") setActive((active + 1) % finished.length);
+        }}>
+          <PaperScene mode="gallery" pages={pages} active={active} onTurn={setActive} onPick={(i) => (i === active ? openPaper(finished[i]!.id, pages[i]!, finished.length) : setActive(i))}
             label={`The first pages of your ${finished.length} finished papers`} />
           {shown && (
             <div className="gallery-caption">
@@ -46,10 +50,10 @@ export function Home({ runs }: { runs: RunSummary[] }) {
                 <p>{[shown.venue, when(shown.finished ?? shown.created)].filter(Boolean).join(" · ")}</p>
               </div>
               <div className="gallery-controls">
-                <button type="button" className="btn icon" aria-label="Previous paper" disabled={active === 0} onClick={() => setActive(active - 1)}><ChevronLeft size={18} aria-hidden /></button>
+                <button type="button" className="btn icon" aria-label="Previous paper" onClick={() => setActive((active + finished.length - 1) % finished.length)}><ChevronLeft size={18} aria-hidden /></button>
                 <span>{active + 1} / {finished.length}</span>
-                <button type="button" className="btn icon" aria-label="Next paper" disabled={active === finished.length - 1} onClick={() => setActive(active + 1)}><ChevronRight size={18} aria-hidden /></button>
-                <Link to={`/papers/${shown.id}`} className="btn primary">Open paper <ArrowUpRight size={16} aria-hidden /></Link>
+                <button type="button" className="btn icon" aria-label="Next paper" onClick={() => setActive((active + 1) % finished.length)}><ChevronRight size={18} aria-hidden /></button>
+                <Link to={`/papers/${shown.id}`} className="btn primary" go={() => openPaper(shown.id, pages[active]!, finished.length)}>Open paper <ArrowUpRight size={16} aria-hidden /></Link>
               </div>
             </div>
           )}

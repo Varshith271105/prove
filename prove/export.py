@@ -11,6 +11,7 @@
 import base64
 import json
 import sys
+import os
 import zipfile
 from pathlib import Path
 
@@ -30,10 +31,16 @@ def pages(run_dir, dpi=110):
     with pymupdf.open(pdf) as document:
         images = [folder / f"page-{i + 1}.png" for i in range(document.page_count)]
         if not all(p.exists() and p.stat().st_mtime >= pdf.stat().st_mtime for p in images):
-            for old in folder.glob("page-*.png"):
-                old.unlink()
             for page, image in zip(document, images):
-                page.get_pixmap(dpi=dpi).save(image)
+                # written aside then swapped in, so a reader or a second renderer never sees a missing or half page
+                part = image.with_name(f"{image.stem}.{os.getpid()}.part")
+                part.write_bytes(page.get_pixmap(dpi=dpi).tobytes("png"))
+                try:
+                    os.replace(part, image)
+                except PermissionError:  # Windows: the page is open elsewhere; whoever holds it has a whole one
+                    part.unlink(missing_ok=True)
+            for old in set(folder.glob("page-*.png")) - set(images):
+                old.unlink(missing_ok=True)
     return len(images)
 
 

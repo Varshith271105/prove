@@ -1,7 +1,7 @@
 /** The Editor tab: the paper's LaTeX beside its pages. Save keeps a draft (the paper does not change); Compile builds
  * the paper with the drafts in the sandbox and, if it compiles, makes it a new version that can be restored like any
  * other. Compile errors list their lines; choosing one jumps there. */
-import { FileCode, Play, RotateCcw, Save } from "lucide-react";
+import { FileCode, Maximize2, Minimize2, PanelLeft, Play, RotateCcw, Save, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { CompileError, CompileResult, EditorContent, EditorFiles } from "../../shared/editor.ts";
 import type { RunDetail } from "../../shared/types.ts";
@@ -12,6 +12,7 @@ interface Buffer { saved: string; text: string; draft: boolean }
 const json = (body: unknown) => ({ headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const LEAVE = "You have unsaved changes in the editor. Leave without saving them?";
 const SPLIT_KEY = "prove-editor-split";
+const SIDE_KEY = "prove-editor-files";
 
 export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled: () => void }) {
   const base = `/api/runs/${run.id}`;
@@ -25,6 +26,29 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
   const [errors, setErrors] = useState<CompileError[]>([]);
   const [rev, setRev] = useState(0);
   const editor = useRef<CodeEditorHandle>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const [side, setSide] = useState(() => localStorage.getItem(SIDE_KEY) !== "closed");
+  const toggleSide = () => setSide((open) => {
+    try { localStorage.setItem(SIDE_KEY, open ? "closed" : "open"); } catch { /* not kept */ }
+    return !open;
+  });
+  // full screen goes to the browser's top layer: the glass pane around the editor would otherwise trap a fixed box
+  useEffect(() => {
+    const box = root.current;
+    if (!full || !box) return;
+    box.setAttribute("popover", "manual");
+    box.showPopover();
+    document.documentElement.style.overflow = "hidden";
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) setFull(false); };
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      document.documentElement.style.overflow = "";
+      if (box.matches(":popover-open")) box.hidePopover();
+      box.removeAttribute("popover");
+    };
+  }, [full]);
   const pendingLine = useRef<number | null>(null);
 
   const dirty = Object.entries(buffers).filter(([, b]) => b.text !== b.saved).map(([p]) => p);
@@ -140,22 +164,10 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
   const state = dirty.length ? "dirty" : drafts ? "draft" : "";
 
   return (
-    <div className="editor">
+    <div className={`editor ${full ? "full" : ""}`} ref={root}>
       <div className="editor-bar">
-        <ul className="editor-files" aria-label="Files of the LaTeX project">
-          {files.map((f) => (
-            <li key={f.path}>
-              <button type="button" aria-current={f.path === path} disabled={f.too_big} title={f.too_big ? "Too large to edit here" : f.path}
-                onClick={() => f.path !== path && void open(f.path)}>
-                {f.path}{f.main && " (main)"}
-                {(buffers[f.path] && buffers[f.path]!.text !== buffers[f.path]!.saved) ? <span className="mark" aria-label="unsaved">•</span>
-                  : f.draft ? <span className="mark" aria-label="saved draft">◦</span> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="editor-bar">
+        <button type="button" className="download" aria-pressed={side} aria-controls="editor-files" onClick={toggleSide} title={side ? "Hide the files" : "Show the files"}>
+          <PanelLeft size={16} aria-hidden />Files</button>
         <button type="button" className="download" disabled={Boolean(busy) || !dirty.length} onClick={save} title="Save as a draft (Ctrl+S)">
           <Save size={16} aria-hidden />{busy === "save" ? "Saving" : "Save"}</button>
         <button type="button" className="download primary" disabled={Boolean(busy)} onClick={compile} title="Compile into a new version (Ctrl+Enter)">
@@ -167,6 +179,8 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
           {status || (dirty.length ? `${dirty.length} file${dirty.length > 1 ? "s" : ""} with unsaved changes`
             : drafts ? `${drafts} saved draft${drafts > 1 ? "s" : ""} not compiled yet` : "Matches the current version of the paper")}
         </p>
+        <button type="button" className="download" onClick={() => setFull(!full)} title={full ? "Leave full screen (Esc)" : "Full screen"}>
+          {full ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}{full ? "Exit full screen" : "Full screen"}</button>
       </div>
       {problem && <div className="notice bad" role="alert"><p>{problem}</p></div>}
       {errors.length > 0 && (
@@ -180,6 +194,30 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
           ))}
         </ul>
       )}
+      <div className="editor-main">
+        {side && (
+          <nav className="editor-side" id="editor-files" aria-label="Files of the LaTeX project">
+            <p>Project files</p>
+            <ul>
+              {[...files].sort((a, b) => Number(a.path.includes("/")) - Number(b.path.includes("/")) || a.path.localeCompare(b.path)).map((f, i, all) => {
+                const cut = f.path.lastIndexOf("/");
+                const folder = f.path.slice(0, cut + 1);
+                return (
+                  <li key={f.path}>
+                    {folder && folder !== all[i - 1]?.path.slice(0, all[i - 1]!.path.lastIndexOf("/") + 1) && <span className="folder">{folder}</span>}
+                    <button type="button" className={folder ? "nested" : ""} aria-current={f.path === path} disabled={f.too_big} title={f.too_big ? "Too large to edit here" : f.path}
+                      onClick={() => f.path !== path && void open(f.path)}>
+                      <FileCode size={14} aria-hidden />
+                      <span>{f.path.slice(cut + 1)}{f.main && <em> main</em>}</span>
+                      {(buffers[f.path] && buffers[f.path]!.text !== buffers[f.path]!.saved) ? <b className="mark" aria-label="unsaved">•</b>
+                        : f.draft ? <b className="mark" aria-label="saved draft">◦</b> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
       <Split
         left={current && path ? (
           <CodeEditor ref={editor} docKey={path} value={current.text} label={`LaTeX source of ${path}`}
@@ -188,6 +226,7 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
         ) : <div className="preview"><Skeleton lines={10} /></div>}
         right={<Preview run={run} rev={rev} />}
       />
+      </div>
       <p className="aside-note"><FileCode size={14} aria-hidden /> Only the project's .tex, .bib, .sty and .cls files are listed. Ctrl+S saves, Ctrl+Enter compiles, Ctrl+F searches.</p>
     </div>
   );
@@ -197,13 +236,19 @@ export default function Editor({ run, onCompiled }: { run: RunDetail; onCompiled
 function Preview({ run, rev }: { run: RunDetail; rev: number }) {
   const v = `${run.paperAt ?? 0}-${rev}`;
   const { data, error, reload } = useApi<{ count: number }>(`/api/runs/${run.id}/pages?v=${v}`);
+  const [zoom, setZoom] = useState(100);
   if (error) return <div className="preview"><Failure message={error} retry={reload} /></div>;
   if (!data) return <div className="preview"><Skeleton lines={10} /></div>;
   if (!data.count) return <div className="preview"><p className="empty">No pages yet. Compile to build them.</p></div>;
   return (
     <div className="preview" aria-label="Pages of the compiled paper">
+      <div className="preview-zoom">
+        <button type="button" className="download" aria-label="Zoom out" disabled={zoom <= 40} onClick={() => setZoom(zoom - 20)}><ZoomOut size={16} aria-hidden /></button>
+        <span>{zoom}%</span>
+        <button type="button" className="download" aria-label="Zoom in" disabled={zoom >= 200} onClick={() => setZoom(zoom + 20)}><ZoomIn size={16} aria-hidden /></button>
+      </div>
       {Array.from({ length: data.count }, (_, i) => (
-        <img key={`${v}-${i}`} src={`/api/runs/${run.id}/pages/${i + 1}?v=${v}`} alt={`Page ${i + 1} of the compiled paper`} loading="lazy" />
+        <img key={`${v}-${i}`} style={{ width: `${zoom}%` }} src={`/api/runs/${run.id}/pages/${i + 1}?v=${v}`} alt={`Page ${i + 1} of the compiled paper`} loading="lazy" />
       ))}
     </div>
   );

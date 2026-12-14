@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { Mark } from "./Mark.tsx";
 
 export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The first-load moment: the wordmark rises while a sheet slides under it, then the curtain lifts. Once per session,
+/** The first-load moment: the mark turns into place, its tick is written, the wordmark rises, then the curtain lifts. Once per session,
  * under a second, and never in the way: it ignores the pointer, and the app renders beneath it from the start. */
 export function Preloader() {
   const [show, setShow] = useState(() => !reducedMotion() && !sessionStorage.getItem("prove:intro"));
   useEffect(() => {
     if (!show) return;
     sessionStorage.setItem("prove:intro", "1");
-    const timer = setTimeout(() => setShow(false), 900);
+    const timer = setTimeout(() => setShow(false), 1100);
     return () => clearTimeout(timer);
   }, [show]);
   if (!show) return null;
   return (
     <div className="intro" aria-hidden>
-      <div className="intro-sheet" />
+      <div className="intro-mark"><Mark size={112} draw /></div>
       <p className="intro-word">{"Prove".split("").map((ch, i) => <span key={i} style={{ ["--i" as string]: i }}>{ch}</span>)}</p>
     </div>
   );

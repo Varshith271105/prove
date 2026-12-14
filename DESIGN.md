@@ -256,6 +256,9 @@ components:
     textColor: "{colors.plane}"
 ---
 
+> **Current world (2026-12-14), overrides anything below that disagrees:** "The drafting table". The home screen is a scroll-driven 3D film of a paper being drafted (`web/src/three/film.ts`, `Landing.tsx`). Every app screen sits on a blueprint-blue table (`#1f2fd0`, deeper in dark) with a slow aurora, a grid and drifting pages (`three/ambient.ts`); content sits on frosted glass panes (light theme: white glass with dark ink over film blue; dark: navy glass over deeper blues; blue and cyan light only, no pink or violet; nav floats with no bar box) that are laid down in slow motion; red pencil `#ff5a47` marks review. The default theme is light.
+
+
 # Design System: Prove
 
 ## Overview
@@ -301,7 +304,7 @@ A near-monochrome cool palette of ink on white and grey, with one saturated ultr
 - **Placeholder Grey** (`ink-placeholder`): input placeholders only.
 - **Line** (`line`) and **Line Two** (`line-2`): hairline dividers and table rules; control borders and the inactive stage ring.
 
-### Rail
+### Floating bar
 The rail is the one dark surface. Its greys are a separate small family: `rail-text` for items, `rail-muted` for section labels and secondary buttons, `rail-hover` and `rail-current` for item backgrounds, `rail-rule` for the user divider, `rail-sheet` for the back sheet of the brand mark, and `rail-idle` for a recent paper with no state. State dots in the rail use lifted versions of the state hues, legible on ink: `rail-green`, `rail-ultramarine` (running), `rail-red`; paused and queued use `amber-fill`.
 
 ### Named Rules
@@ -344,7 +347,7 @@ The rail is the one dark surface. Its greys are a separate small family: `rail-t
 
 A two-column shell: a sticky dark rail 252px wide and a work column with padding of 34px top, clamp(18px, 3.4vw, 52px) sides and 64px bottom, capped at 1400px. The work column is a vertical flow of planes with gaps of 22px to 28px; planes pad 26px 28px. The paper page header is a two-column grid (title text 1.25fr, 3D stack 0.9fr, min 280px); the home live card pairs an assembly scene (0.9fr) with its text (1.4fr). Collections use auto-fill grids (paper sheets min 220px, venues min 210px, figures min 260px, scores min 170px).
 
-Responsive changes: at 1100px the paper header and live card collapse to one column; at 820px the rail becomes a horizontal sticky bar (icons, recent papers and the note hide) and two-column heads stack; at 600px the work padding drops to 22px 14px, planes pad 18px with the 22px radius, stage state words hide, table columns 4 and 5 hide, and the 3D scenes shorten (gallery 320px, stack 250px, assembly 240px).
+Responsive changes: at 1100px the paper header and live card collapse to one column; at 820px two-column heads stack; at 720px the places dock to the bottom of the screen; at 600px the work padding drops to 22px 14px, planes pad 18px with the 22px radius, stage state words hide, table columns 4 and 5 hide, and the 3D scenes shorten (gallery 320px, stack 250px, assembly 240px).
 
 ## Elevation & Depth
 
@@ -359,7 +362,7 @@ A layered system: planes float on the ground with long, soft, low-opacity shadow
 ### Named Rules
 **The Lift On Hover Rule.** Surfaces rest on `--depth`; a pressable surface responds by rising (1px for buttons, 2px for venues, 6px and a slight turn for paper sheets) while its shadow lengthens. Nothing uses a hard, offset shadow.
 
-**The One Object Rule.** The paper is the only 3D object. Interface surfaces never borrow perspective, tilt or extrusion; they stay planes.
+**The One Object Rule.** The paper is the only 3D object: the scene, the page-turn loader and the mark's entrance. Interface surfaces never borrow perspective, tilt or extrusion; they stay planes.
 
 ## Shapes
 
@@ -402,7 +405,7 @@ Pill options with a `line-2` border; the chosen one fills ink with white text; h
 - **Venue cards:** `plane-2` radio cards; checked turns white with an ultramarine border, halo and a 10px ultramarine dot.
 
 ### Navigation
-The dark rail: ink background, `rail-text` items at weight 500 with an icon, `sm` radius, padding 10px 12px. Hover fills `rail-hover`; the current item fills `rail-current`, turns white and shows a 6px ultramarine dot at its right edge. Below, "Recent" lists papers with a state dot (running dot breathes). The brand mark is two offset sheets with ultramarine text lines; the front sheet tilts on hover. On screens under 820px the rail becomes a horizontal scrolling bar of text items.
+The floating bar: a pill on `plane` (translucent, blurred, because pages scroll beneath it), 12px from the top. The mark and wordmark left; five places in the centre, the current one on an ink pill that slides to the next place during the view transition; right, the running paper (if any), Find (Ctrl or Cmd K, a dialog that jumps to any paper or place), the theme switch and sign out. There is no sidebar. Under 1180px inactive places show icons only; under 720px the places dock at the bottom of the screen. The mark is a sheet with a turned corner and a tick over an ultramarine second sheet; it is also the favicon.
 
 ### Tabs
 Text tabs in `ink-3`, weight 550; the selected tab turns ink and grows a 2px ultramarine underline from its centre (scaleX, 350ms).
@@ -414,11 +417,11 @@ Five stages as a track: a 2px line fills left to right in ultramarine to the cur
 A Three.js sheet (A4 / letter proportion, 1:1.294) with a white face and an off-white edge, in three modes. **Gallery:** each finished paper's first page on a curved arc (radius 6.2), the chosen one forward; sheets rise in staggered on entry, hover lifts a sheet, click brings it forward then opens it; the focus glides rather than jumps. **Stack:** up to seven real pages fanned and tilting toward the pointer. **Assembly:** a sheet that builds through the five stages: ultramarine outline lines, references orbiting in, body text, a figure, and finally an ultramarine ring stamp settling on the page. It renders only while visible, fades in over 600ms once ready, draws one still frame under reduced motion, and falls back to the real page images when WebGL is missing.
 
 ### Motion Pieces
-- **Intro:** once per session, a sheet slides up under the "Prove" wordmark whose letters rise in sequence, then a curtain lifts at 450ms and the intro is gone by 900ms; it ignores the pointer and the app renders beneath it.
+- **Intro:** once per session, the mark turns into place in 3D, its tick is written, the wordmark rises, then a curtain lifts; gone by 1100ms. It ignores the pointer and the app renders beneath it.
 - **Screen change:** the old view fades and blurs out (180ms), the new one rises in (320ms).
 - **Staged reveal:** children of the work column settle in 14px with 60ms staggers.
 - **Count-up:** numbers ease to their value in 650ms.
-- **Skeleton:** pill bars with a sliding `shimmer-low` to `shimmer-high` gradient.
+- **Loading:** inside a paper-shaped wait (home gallery, paper stack) three sheets turn over a spine (`PageTurn`); short text waits keep the shimmering pill bars.
 
 ## Dark Theme
 

@@ -6,6 +6,7 @@
  * Renders only while visible and the tab is shown; under reduced motion it draws a single still frame.
  */
 import * as THREE from "three";
+import { around, wrap } from "./ring.ts";
 
 export type Mode = "gallery" | "stack" | "assembly";
 export interface SceneOptions {
@@ -14,6 +15,7 @@ export interface SceneOptions {
   step?: number; // assembly: the current stage, 1 to 5 (6 when done)
   active?: number; // gallery: the paper brought forward
   onPick?: (index: number) => void;
+  onTurn?: (index: number) => void; // gallery: the ring was spun by hand to this paper
   still?: boolean; // reduced motion: one frame, no animation
 }
 
@@ -62,6 +64,22 @@ function draftTexture(lines: number, figure: boolean, title = true): THREE.Canva
   return tex;
 }
 
+/** Thin grey type fades away when a page is drawn small. Multiplying the page by itself darkens the ink and leaves
+ * the paper white. */
+function darken(texture: THREE.Texture) {
+  const img = texture.image as HTMLImageElement;
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = "multiply";
+  g.drawImage(img, 0, 0);
+  g.drawImage(img, 0, 0);
+  texture.image = c;
+  texture.needsUpdate = true;
+}
+
 function sheet(texture: THREE.Texture | null): THREE.Mesh {
   const geo = new THREE.BoxGeometry(PAPER.w, PAPER.h, 0.012);
   const side = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.9 });
@@ -76,7 +94,7 @@ function sheet(texture: THREE.Texture | null): THREE.Mesh {
 export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
   let options = initial;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(2); // supersampled even on a 1x screen, or the small type smears
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -124,7 +142,7 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     if (failed.has(url)) return null;
     let tex = textures.get(url);
     if (!tex) {
-      const made: THREE.Texture = loader.load(url, () => wake(), undefined, () => {
+      const made: THREE.Texture = loader.load(url, (loaded) => { darken(loaded); wake(); }, undefined, () => {
         failed.add(url);
         textures.delete(url);
         for (const m of sheets) {
@@ -163,6 +181,11 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     extras = [];
   }
 
+  // gallery: a wide stage lets the front page fill the height; a narrow one steps back so the neighbours still show
+  function fitCamera() {
+    if (options.mode === "gallery") camera.position.z = camera.aspect < 1.5 ? 7 : 6.3;
+  }
+
   function build() {
     clear();
     built = performance.now();
@@ -173,7 +196,8 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
         root.add(s);
         sheets.push(s);
       });
-      camera.position.set(0, 0.25, n > 3 ? 7.4 : 6.8);
+      camera.position.set(0, 0.1, 6.3);
+      fitCamera();
     } else if (options.mode === "stack") {
       turned = 0;
       canvas.style.cursor = options.pages.length > 1 ? "pointer" : "";
@@ -224,22 +248,21 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     if (options.mode === "gallery") {
       const n = sheets.length;
       const active = options.active ?? 0;
-      // the focus glides to the chosen paper instead of jumping
-      focus += (active - focus) * (options.still ? 1 : 0.09);
+      // a ring of pages: the focus glides round to the chosen one, and the far side rises so it shows over the front
+      focus += (goal - focus) * (options.still ? 1 : 0.09);
+      const radius = Math.max(3.4, (n * 2.5) / (Math.PI * 2));
+      const spread = Math.min(1.7, Math.max(1, camera.aspect * 0.65)); // wide canvas, wide ring: or the sides hide behind each other
       sheets.forEach((s, i) => {
-        const offset = i - focus;
+        const offset = around(i, focus, n);
+        const angle = (offset / n) * Math.PI * 2;
         const near = Math.max(0, 1 - Math.abs(offset));
-        const angle = Math.max(-1.2, Math.min(1.2, offset * 0.42));
-        const radius = 6.2;
-        const enter = options.still ? 1 : ease(since * 1.4 - i * 0.08);
+        const enter = options.still ? 1 : ease(since * 1.4 - Math.abs(offset) * 0.08);
         const lift = i === hovered ? 0.18 : 0;
-        s.position.x = Math.sin(angle) * radius;
+        s.position.x = Math.sin(angle) * radius * spread;
         s.position.z = Math.cos(angle) * radius - radius + near * 1.1 + lift;
-        s.position.y = (1 - enter) * -1.6 + lift * 0.6 + Math.sin(t * 0.6 + i) * 0.03;
-        s.rotation.y = -angle * 0.85 + target.x * 0.1 * (0.5 + near);
+        s.position.y = (1 - enter) * -1.6 + lift * 0.6 + (1 - Math.cos(angle)) * 0.55 + Math.sin(t * 0.6 + i) * 0.03;
+        s.rotation.y = Math.sin(angle) * 0.6 + target.x * 0.1 * (0.5 + near); // never turns its blank back to you
         s.rotation.x = target.y * 0.05;
-        (s.material as THREE.MeshStandardMaterial[])[4]!.opacity = 1;
-        s.visible = Math.abs(offset) <= 2.5;
       });
       root.rotation.y = target.x * 0.06;
     } else if (options.mode === "stack") {
@@ -282,6 +305,7 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
   // --- render loop, only while it is worth drawing ---
   let frame = 0;
   let focus = initial.active ?? 0;
+  let goal = focus;
   let turned = 0;
   let visible = true;
   const started = performance.now();
@@ -301,6 +325,7 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    fitCamera();
     camera.updateProjectionMatrix();
     wake();
   }
@@ -324,12 +349,17 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     return hit ? sheets.indexOf(hit.object as THREE.Mesh) : -1;
   }
   const onMove = (event: PointerEvent) => {
+    if (drag) {
+      drag.moved = Math.max(drag.moved, Math.abs(event.clientX - drag.x));
+      if (drag.moved > 6) { goal = drag.goal - (event.clientX - drag.x) / 170; turn(); }
+      return;
+    }
     if (options.still) return; // reduced motion: the scene does not follow the pointer
     const r = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -(((event.clientY - r.top) / r.height) * 2 - 1));
     if (options.mode === "gallery") {
       hovered = pick(event);
-      canvas.style.cursor = hovered >= 0 ? "pointer" : "";
+      canvas.style.cursor = hovered >= 0 ? "pointer" : "grab";
     }
     wake();
   };
@@ -338,11 +368,47 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
     if (options.mode === "stack" && sheets.length > 1) { turned = (turned + 1) % sheets.length; wake(); return; }
     if (options.mode !== "gallery") return;
     const i = pick(event);
-    if (i >= 0) options.onPick?.(i);
+    if (i >= 0 && !spun) options.onPick?.(i); // the click that ends a spin opens nothing
+  };
+
+  // spin the ring: drag it, or scroll sideways (a mouse wheel with Shift). Up and down still scrolls the page.
+  let drag: { x: number; goal: number; moved: number } | null = null;
+  let spun = false;
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  const turn = () => {
+    if (sheets.length) options.onTurn?.(wrap(goal, sheets.length));
+    wake();
+  };
+  const onDown = (event: PointerEvent) => {
+    spun = false;
+    if (options.mode !== "gallery" || event.button) return;
+    drag = { x: event.clientX, goal, moved: 0 };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = "grabbing";
+  };
+  const onUp = () => {
+    if (!drag) return;
+    spun = drag.moved > 6;
+    drag = null;
+    canvas.style.cursor = "grab";
+    if (spun) { goal = Math.round(goal); turn(); }
+  };
+  const onWheel = (event: WheelEvent) => {
+    const sideways = event.shiftKey ? event.deltaX || event.deltaY : Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : 0;
+    if (options.mode !== "gallery" || !sideways) return;
+    event.preventDefault(); // or the browser takes a sideways swipe as "go back"
+    goal += sideways / 260;
+    turn();
+    clearTimeout(settle);
+    settle = setTimeout(() => { goal = Math.round(goal); turn(); }, 160);
   };
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("click", onClick as EventListener);
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
 
   const onTheme = () => { applyTheme(); wake(); };
   window.addEventListener("prove:theme", onTheme);
@@ -353,6 +419,9 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
   return {
     update(next: SceneOptions) {
       const rebuild = next.mode !== options.mode || next.pages.join("|") !== options.pages.join("|") || next.step !== options.step;
+      // a paper chosen by button or click: go there the short way round
+      if (next.mode === "gallery" && next.active !== options.active && !drag && wrap(goal, next.pages.length || 1) !== next.active)
+        goal = Math.round(goal) + around(next.active ?? 0, Math.round(goal), next.pages.length || 1);
       options = next;
       if (rebuild) build();
       else wake();
@@ -366,6 +435,11 @@ export function createScene(canvas: HTMLCanvasElement, initial: SceneOptions) {
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick as EventListener);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("wheel", onWheel);
+      clearTimeout(settle);
       clear();
       for (const t of textures.values()) t.dispose();
       renderer.dispose();

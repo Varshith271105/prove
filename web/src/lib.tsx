@@ -126,13 +126,14 @@ export function navigate(to: string) {
   else go();
 }
 
-export function Link({ to, className, children, current }: {
-  to: string; className?: string; children: ReactNode; current?: boolean;
+export function Link({ to, className, children, current, go }: {
+  to: string; className?: string; children: ReactNode; current?: boolean; go?: () => void;
 }) {
   const click = (event: MouseEvent) => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    navigate(to);
+    if (go) go();
+    else navigate(to);
   };
   return (
     <a href={to} className={className} onClick={click} aria-current={current ? "page" : undefined}>

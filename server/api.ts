@@ -703,11 +703,19 @@ app.get<{ Params: { id: string } }>("/api/runs/:id/paper.docx", { schema: schema
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document", `${id}.docx`);
 });
 
+// one renderer per paper at a time: the gallery and a paper's page ask for many pages at once
+const drawing = new Map<string, Promise<string>>();
+const drawPages = (id: string) => {
+  let job = drawing.get(id);
+  if (!job) drawing.set(id, (job = helper("pages", runs.runDir(id)).finally(() => drawing.delete(id))));
+  return job;
+};
+
 app.get<{ Params: { id: string } }>("/api/runs/:id/pages", { schema: schemas.pages }, async (request, reply) => {
   const id = await existingRun(request, reply);
   if (!id) return reply;
   if (!existsSync(path.join(runs.runDir(id), "final_paper.pdf"))) return { count: 0 };
-  return { count: Number(await helper("pages", runs.runDir(id))) };
+  return { count: Number(await drawPages(id)) };
 });
 
 app.get<{ Params: { id: string; page: string } }>("/api/runs/:id/pages/:page", { schema: schemas.page }, async (request, reply) => {
@@ -716,7 +724,7 @@ app.get<{ Params: { id: string; page: string } }>("/api/runs/:id/pages/:page", {
   if (!/^\d{1,3}$/.test(request.params.page)) return reply.code(404).send({ message: "No such page." });
   const file = path.join(runs.runDir(id), "pages", `page-${request.params.page}.png`);
   // Pages are drawn on first request, so a page asked for directly (the papers gallery) is drawn here too.
-  if (!existsSync(file) && existsSync(path.join(runs.runDir(id), "final_paper.pdf"))) await helper("pages", runs.runDir(id)).catch(() => "");
+  if (!existsSync(file) && existsSync(path.join(runs.runDir(id), "final_paper.pdf"))) await drawPages(id).catch(() => "");
   return sendFile(reply, file, "image/png");
 });
 

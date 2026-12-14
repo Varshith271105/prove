@@ -1,3 +1,4 @@
+import { Fold } from "./Fold.tsx";
 import { FileUp, ImagePlus, Table2, Trash2 } from "lucide-react";
 import { useState, type DragEvent, type FormEvent } from "react";
 import type { IntakeReply, Venue } from "../../shared/types.ts";
@@ -182,8 +183,7 @@ export function NewPaper() {
       )}
       {importing && <ImportPaper onClose={() => setImporting(false)} />}
       <form className="new" onSubmit={submit}>
-        <fieldset>
-          <legend>Your research</legend>
+        <Fold title={<>Your research</>}>
           <div className="two">
             <Notes name="idea" label="Idea and method" value={idea} onChange={setIdea} routes={routes}
               help="The problem, what you did, and why it should work. Drop Word, PDF or PowerPoint files here too." />
@@ -205,10 +205,9 @@ export function NewPaper() {
               <ul className="import-notes">{readNotes.map((n, i) => <li key={i}>{n}</li>)}</ul>
             </div>
           )}
-        </fieldset>
+        </Fold>
 
-        <fieldset onDragOver={(e) => e.preventDefault()} onDrop={(e) => addFigures(dropped(e))}>
-          <legend>Figures</legend>
+        <Fold title={<>Figures</>} onDragOver={(e) => e.preventDefault()} onDrop={(e) => addFigures(dropped(e))}>
           <label className="dropzone">
             <ImagePlus size={22} aria-hidden />
             <span>Drop PNG, JPG or PDF figures here, or choose files</span>
@@ -233,10 +232,9 @@ export function NewPaper() {
               ))}
             </ul>
           )}
-        </fieldset>
+        </Fold>
 
-        <fieldset onDragOver={(e) => e.preventDefault()} onDrop={(e) => addData(dropped(e))}>
-          <legend>Data files <small className="optional">optional</small></legend>
+        <Fold title={<>Data files <small className="optional">optional</small></>} onDragOver={(e) => e.preventDefault()} onDrop={(e) => addData(dropped(e))}>
           <label className="dropzone">
             <Table2 size={22} aria-hidden />
             <span>Drop CSV, TSV, Excel, JSON or Parquet files with your raw results, or choose files</span>
@@ -260,10 +258,9 @@ export function NewPaper() {
               ))}
             </ul>
           )}
-        </fieldset>
+        </Fold>
 
-        <fieldset>
-          <legend>Where is it going?</legend>
+        <Fold title={<>Where is it going?</>}>
           {venues.error && <Failure message={venues.error} retry={venues.reload} />}
           {!venues.data && !venues.error && <Skeleton lines={2} />}
           {venues.data && (
@@ -286,15 +283,14 @@ export function NewPaper() {
               <input type="file" accept=".zip" onChange={(e) => setTemplate(e.target.files?.[0] ?? null)} />
             </label>
           )}
-        </fieldset>
+        </Fold>
 
-        <fieldset>
-          <legend>How should it be written?</legend>
+        <Fold title={<>How should it be written?</>}>
           <div className="options">
             <label className="field">
               Depth
               <select name="depth" defaultValue="fast">
-                <option value="fast">Fast: a draft in about 3 to 5 minutes, then polished in the background</option>
+                <option value="fast">Fast: a draft in about 3 to 6 minutes with a Semantic Scholar key (up to 15 without), then polished in the background</option>
                 <option value="quick">Quick: one review, one revision</option>
                 <option value="full">Thorough: three reviewers, up to three revisions</option>
               </select>
@@ -320,7 +316,7 @@ export function NewPaper() {
               <span>Draw extra figures from my results<small>Runs model-written plotting code on the server.</small></span>
             </label>
           </div>
-        </fieldset>
+        </Fold>
 
         {problem && <Failure message={problem} />}
         <div className="send">

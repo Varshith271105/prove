@@ -18,8 +18,8 @@ const webgl = (() => {
 
 /** The paper as a 3D object. The 3D code loads only when this is on screen; until it is ready, and wherever WebGL is
  * missing, the page images stand in, so nothing waits on it. */
-export function PaperScene({ mode, pages, step, active, onPick, label, className = "" }: {
-  mode: Mode; pages: string[]; step?: number; active?: number; onPick?: (index: number) => void; label: string; className?: string;
+export function PaperScene({ mode, pages, step, active, onPick, onTurn, label, className = "" }: {
+  mode: Mode; pages: string[]; step?: number; active?: number; onPick?: (index: number) => void; onTurn?: (index: number) => void; label: string; className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<{ update: (o: Parameters<typeof import("./scene.ts").createScene>[1]) => void; dispose: () => void } | null>(null);
@@ -27,6 +27,8 @@ export function PaperScene({ mode, pages, step, active, onPick, label, className
   const [failed, setFailed] = useState(!webgl());
   const pick = useRef(onPick);
   pick.current = onPick;
+  const turned = useRef(onTurn);
+  turned.current = onTurn;
 
   useEffect(() => {
     if (failed || !canvas.current) return;
@@ -34,7 +36,7 @@ export function PaperScene({ mode, pages, step, active, onPick, label, className
     import("./scene.ts").then(({ createScene }) => {
       if (cancelled || !canvas.current) return;
       try {
-        handle.current = createScene(canvas.current, { mode, pages, step, active, onPick: (i) => pick.current?.(i), still: reducedMotion() });
+        handle.current = createScene(canvas.current, { mode, pages, step, active, onPick: (i) => pick.current?.(i), onTurn: (i) => turned.current?.(i), still: reducedMotion() });
         requestAnimationFrame(() => !cancelled && setReady(true));
       } catch {
         setFailed(true);
@@ -50,7 +52,7 @@ export function PaperScene({ mode, pages, step, active, onPick, label, className
   }, [failed]);
 
   useEffect(() => {
-    handle.current?.update({ mode, pages, step, active, onPick: (i) => pick.current?.(i), still: reducedMotion() });
+    handle.current?.update({ mode, pages, step, active, onPick: (i) => pick.current?.(i), onTurn: (i) => turned.current?.(i), still: reducedMotion() });
   }, [mode, pages, step, active]);
 
   return (
