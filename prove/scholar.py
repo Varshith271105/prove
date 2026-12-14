@@ -16,7 +16,7 @@ from .llm import Reply
 BASE = "https://api.semanticscholar.org/graph/v1"
 # the key's one request a second is shared by everything that uses it: when it is busy, back off for up to about three
 # minutes before giving up on a request (a given-up lookup counts as failed, and enough of them make a check inconclusive)
-RETRIES = 8
+RETRIES = 4  # one try and 3 retries, waits capped at 8 s: a refused lookup costs seconds, not minutes
 FIELDS = "title,authors,venue,year,abstract,citationCount,journal,publicationDate,externalIds"
 
 
@@ -87,9 +87,11 @@ class Scholar:
             self.failures += 1
             return None
         headers = {"x-api-key": self.api_key} if self.api_key else {}
-        problem = ""
-        for attempt in range(RETRIES):
+        problem, anonymous_tried = "", not headers
+        attempt = 0
+        while attempt < RETRIES:
             self.limiter.wait()
+            reply = None
             try:
                 reply = self.fetch(BASE + path, params, headers)
             except ConnectionError as exc:
@@ -105,7 +107,15 @@ class Scholar:
                 problem = f"HTTP {reply.status}"
                 if reply.status not in (429, 500, 502, 503, 504):
                     break
-            self.sleep(min(2 ** attempt, 30))
+            attempt += 1
+            if attempt == RETRIES and reply is not None and reply.status == 429 and not anonymous_tried:
+                headers, anonymous_tried = {}, True  # the key's allowance is spent: one last try on the anonymous pool
+                attempt -= 1
+            try:
+                wait = float((reply.headers or {}).get("retry-after") or (reply.headers or {}).get("Retry-After"))
+            except (AttributeError, TypeError, ValueError):
+                wait = 2 ** attempt
+            self.sleep(min(max(wait, 1.0), 8.0))
         self.failures += 1
         self.streak += 1
         log(f"   ! Semantic Scholar gave up on {params.get('query', path)!r}: {problem}")

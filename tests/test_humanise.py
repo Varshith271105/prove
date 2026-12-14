@@ -17,7 +17,8 @@ class Router:
 
     def generate(self, role, parts, temperature=None, parse=None, **kwargs):
         self.prompts.append(parts[0])
-        return parse('{"paragraph": "%s"}' % self.answers.pop(0).replace("\\", "\\\\"))
+        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]  # the last answer repeats
+        return parse('{"paragraph": "%s"}' % answer.replace("\\", "\\\\"))
 
 
 def _tokens(text):
@@ -31,6 +32,7 @@ def no_model_claim_check(monkeypatch):
     from prove.agents import facts
 
     monkeypatch.setattr(facts, "unsupported", lambda statements, notes: [])
+    monkeypatch.setattr(humanise, "claim_changes", lambda original, rewritten, router: [])
 
 
 def test_protect_locks_citations_numbers_maths_and_commands():
@@ -76,7 +78,8 @@ def test_only_flagged_prose_paragraphs_are_candidates():
     tex = ("\\begin{document}\n\\section{Intro}\n" + PARA + "\n\n" + PARA.replace("Furthermore", "Plainly") +
            "\n\n\\begin{figure}\\caption{x}\\end{figure}\n\nShort one.\n\n\\bibliography{refs}\n" + PARA + "\n\\end{document}")
     found = humanise.candidates(tex, lambda t: 9.0 if "Furthermore" in t else 1.0, threshold=2.0)
-    assert [f[0] for f in found] == [PARA]
+    # the two intro paragraphs share one detector passage, so both are rewritten; nothing after the bibliography is
+    assert [f[0] for f in found] == [PARA, PARA.replace("Furthermore", "Plainly")]
 
 
 def test_reading_ease_prefers_short_plain_sentences():

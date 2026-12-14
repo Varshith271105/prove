@@ -6,7 +6,7 @@ export const KEY_FIELDS = [
   { name: "ANTHROPIC_API_KEY", label: "Anthropic (Claude)", help: "Paid key from console.anthropic.com", url: "https://console.anthropic.com/", model: true },
   { name: "OPENAI_API_KEY", label: "OpenAI", help: "Paid key from platform.openai.com", url: "https://platform.openai.com/api-keys", model: true },
   { name: "OPENROUTER_API_KEY", label: "OpenRouter", help: "Key from openrouter.ai", url: "https://openrouter.ai/keys", model: true },
-  { name: "SEMANTIC_SCHOLAR_API_KEY", label: "Semantic Scholar", help: "Free, optional: faster literature search", url: "https://www.semanticscholar.org/product/api", model: false },
+  { name: "SEMANTIC_SCHOLAR_API_KEY", label: "Semantic Scholar", help: "Free and strongly recommended: without it, plagiarism checks are slow and often inconclusive", url: "https://www.semanticscholar.org/product/api", model: false },
   { name: "OPENALEX_API_KEY", label: "OpenAlex", help: "Free, optional: higher daily limit for the journal finder", url: "https://openalex.org/", model: false },
 ] as const;
 

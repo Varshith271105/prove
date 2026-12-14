@@ -34,6 +34,9 @@ CITATION REQUIREMENTS:
 - Introduction: Cite key statistics, foundational models (CLIP, etc.), and broad problem statements.
 - Related Work: Do deep comparative citations. Group distinct works (e.g., "Several methods [A, B, C]...").
 - Ensure every \\cite{{key}} corresponds exactly to a key in 'citation_checklist'.
+- ORIGINALITY RULE: Never reuse or lightly reword sentences from a paper's abstract. Describe each cited work in your
+  own words, in at most one short clause, focused on how it relates to our problem, not on what its abstract says.
+  Plagiarism checkers flag reworded abstract sentences even when they are cited.
 - CRITICAL TIMELINE RULE: Do not treat any papers published after {cutoff_date} as prior baselines to beat. Treat them strictly as concurrent work.
 - CRITICAL EVALUATION RULE: Do not claim our method beats or achieves State-of-the-Art over a specific cited paper UNLESS that paper is explicitly evaluated against in 'project_experimental_log'. Frame other recent papers strictly as concurrent, orthogonal, or conceptual work.
 - You need to return the full code for the new 'template.tex', where the two empty sections (Introduction and Related Work) are now fille in, 

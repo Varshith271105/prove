@@ -476,3 +476,28 @@ def test_scholar_batch_is_one_request_and_cached(tmp_path):
     scholar = Scholar(api_key="k", cache_dir=tmp_path, sleep=lambda s: None)
     assert scholar.batch(["CorpusId:1", "CorpusId:2"], post=post) == [{"title": "A", "abstract": "x"}, None]
     assert scholar.batch(["CorpusId:1", "CorpusId:2"], post=post) and calls == [["CorpusId:1", "CorpusId:2"]]
+
+
+def test_measurements_run_in_two_groups_and_all_results_are_saved(tmp_path, monkeypatch):
+    import threading
+    import types
+
+    from prove.lab import __main__ as lab_main
+
+    seen = {}
+
+    def fake(name):
+        def measure(*_a, **_k):
+            seen[name] = threading.current_thread().name
+            return {"value": name}
+        module = types.SimpleNamespace(measure=measure, measure_reusing=lambda *a, **k: measure(), form_of_venue=lambda v: None)
+        return module
+
+    monkeypatch.setattr(lab_main, "_instrument", fake)
+    monkeypatch.setattr(lab_main, "paper_files", lambda d: ("\\section{A} Text.", "Title"))
+    monkeypatch.setattr(lab_main, "own_versions", lambda d: [])
+    monkeypatch.setattr(lab_main, "cited_titles", lambda d, tex: [])
+    report = lab_main.run(tmp_path, ["ai_signal", "overlap", "novelty", "review", "template", "language"])
+    assert all(report[n]["ok"] for n in ("ai_signal", "overlap", "novelty", "template", "language"))
+    assert seen["overlap"] == seen["novelty"]  # the literature searches share one thread (one request a second)
+    assert seen["overlap"] != seen["ai_signal"]  # and run alongside the rest

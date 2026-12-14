@@ -65,6 +65,8 @@ def _check(text, language, post=requests.post):
 
 
 def measure(tex, language="en-US", post=requests.post):
+    # inline maths would reach the checker flattened ("vtt=1T", "Psparse"): a neutral word keeps the sentence readable
+    tex = re.sub(r"(?<!\\)\$[^$]+\$|\\\(.+?\\\)", "x", tex)
     paras = paragraphs(tex)
     if not paras:
         raise LabError("No prose was found in this paper.")
@@ -79,8 +81,13 @@ def measure(tex, language="en-US", post=requests.post):
             word = text[m["offset"]: m["offset"] + m["length"]]
             if category not in KEEP or rule.get("id") in SKIP_RULES:
                 continue
-            if category == "TYPOS" and (vocabulary[word.lower()] >= 2 or re.search(r"\d|[A-Z]{2,}|\\|_", word)):
-                continue  # a technical term the paper uses repeatedly, an acronym, or LaTeX residue
+            if category == "TYPOS" and (vocabulary[word.lower()] >= 2 or re.search(r"\d|[A-Z]{2,}|[a-z][A-Z]|\\|_", word)):
+                continue  # a technical term the paper uses repeatedly, an acronym or CamelCase name, or LaTeX residue
+            before = text[max(0, m["offset"] - 2): m["offset"]]
+            after = text[m["offset"] + m["length"]: m["offset"] + m["length"] + 12]
+            if category == "TYPOS" and word[:1].isupper() and (
+                    (before and not re.search(r"[.!?]\s*$|^\s*$", before)) or re.match(r"\s+(et al|and [A-Z])", after)):
+                continue  # a capitalised word mid-sentence, or "Name et al." / "Name and Name", is a name
             start = max(0, m["offset"] - 50)
             issues.append({"category": category.lower().replace("_", " "), "message": m.get("message", ""), "text": word,
                            "context": text[start: m["offset"] + m["length"] + 50].replace("\n", " "),

@@ -9,7 +9,9 @@ import argparse
 import json
 import re
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .. import log
@@ -65,6 +67,9 @@ def _instrument(name):
     return importlib.import_module("prove.formatting.check" if name == "template" else f"prove.lab.{name}")
 
 
+SEARCHES = ("overlap", "novelty")
+
+
 def run(run_dir, only=NAMES, venue=None):
     tex, title = paper_files(run_dir)
     own = own_versions(run_dir)
@@ -82,21 +87,32 @@ def run(run_dir, only=NAMES, venue=None):
         "template": lambda: _instrument("template").measure(run_dir, venue),
         "language": lambda: _instrument("language").measure(tex),
     }
-    for name in only:
-        started = time.time()
-        log(f"Measuring: {name}")
-        try:
-            result = {"ok": True, **steps[name]()}
-        except (LabError, LLMError) as exc:  # a busy quota included: recorded as not measured, never as a score
-            result = {"ok": False, "error": str(exc)[:400]}
-            log(f"   ! {exc}")
-        except ImportError as exc:
-            result = {"ok": False, "error": f"Not installed: {exc.name or exc}. Install the requirements to use this measurement."}
-            log(f"   ! {name} needs {exc.name or exc}")
-        except Exception as exc:  # noqa: BLE001 - one broken instrument must not lose the others' results
-            result = {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:360]}"}
-            log(f"   ! {name} failed: {type(exc).__name__}: {exc}")
-        save(run_dir, name, version, {"at": int(time.time()), "seconds": round(time.time() - started), **result})
+    saving = threading.Lock()
+
+    def measure(names):
+        for name in names:
+            started = time.time()
+            log(f"Measuring: {name}")
+            try:
+                result = {"ok": True, **steps[name]()}
+            except (LabError, LLMError) as exc:  # a busy quota included: recorded as not measured, never as a score
+                result = {"ok": False, "error": str(exc)[:400]}
+                log(f"   ! {exc}")
+            except ImportError as exc:
+                result = {"ok": False, "error": f"Not installed: {exc.name or exc}. Install the requirements to use this measurement."}
+                log(f"   ! {name} needs {exc.name or exc}")
+            except Exception as exc:  # noqa: BLE001 - one broken instrument must not lose the others' results
+                result = {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:360]}"}
+                log(f"   ! {name} failed: {type(exc).__name__}: {exc}")
+            with saving:
+                save(run_dir, name, version, {"at": int(time.time()), "seconds": round(time.time() - started), **result})
+
+    # The literature searches share Semantic Scholar's one request a second, so they run one after the other; the rest
+    # (detector, review, venue rules, language) run alongside them: the whole check takes as long as the slower group.
+    searching = [n for n in only if n in SEARCHES]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for job in [pool.submit(measure, searching), pool.submit(measure, [n for n in only if n not in SEARCHES])]:
+            job.result()
     return load(run_dir)
 
 

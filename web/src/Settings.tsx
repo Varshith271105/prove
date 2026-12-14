@@ -39,7 +39,7 @@ export function Settings() {
           <div className="two">
             {KEY_FIELDS.map((field) => (
               <label key={field.name} className="field">
-                <span><KeyRound size={14} aria-hidden /> {field.label}{field.model ? "" : " (optional)"}</span>
+                <span><KeyRound size={14} aria-hidden /> {field.label}{field.model ? "" : field.name === "SEMANTIC_SCHOLAR_API_KEY" ? " (recommended)" : " (optional)"}</span>
                 <div className="steer-row">
                   <input type={shown === field.name ? "text" : "password"} autoComplete="off" spellCheck={false}
                     value={keys[field.name] ?? ""} placeholder="Paste your key"
