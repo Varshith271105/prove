@@ -102,7 +102,59 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2026-10-21"
 ANTHROPIC_MAX_TOKENS = 16000  # an answer arrives in one piece (no streaming), so keep it under the HTTP timeout
 ANTHROPIC_FILES = ("image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf")
-KEYS = {"gemini": "GEMINI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", **{name: env for name, (_, env) in OPENAI_COMPATIBLE.items()}}
+KEYS = {"gemini": "GEMINI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", **{name: env for name, (_, env) in OPENAI_COMPATIBLE.items()},
+        # subscriptions connected in Settings (server/connect.ts): the value is the CLI's path, set only once signed in
+        "claude-code": "PROVE_CLAUDE_CODE", "codex": "PROVE_CODEX"}
+# A connected subscription goes first in every text chain; API-key models stay behind it as the fallback.
+CONNECTED = (("PROVE_CLAUDE_CODE", "claude-code:sonnet"), ("PROVE_CODEX", "codex:default"))
+
+
+def cli_send(spec, request):
+    """One answer from a connected subscription's CLI. Claude Code runs with all its tools off; Codex runs read-only
+    inside Prove's sandbox, so a prompt (which may quote an uploaded paper) cannot make it read or change files."""
+    import subprocess
+    import tempfile
+
+    from . import sandbox
+
+    system = "\n\n".join(m["content"] for m in request["messages"] if m["role"] == "system")
+    prompt = "\n\n".join(m["content"] for m in request["messages"] if m["role"] != "system")
+    wait = request.get("_timeout", 300)
+    with tempfile.TemporaryDirectory(prefix="prove_cli_") as tmp:  # empty: no project files or instructions picked up
+        work = Path(tmp)
+        try:
+            if spec.provider == "claude-code":
+                (work / "system.md").write_text(system or "You are a careful academic writing assistant.", encoding="utf-8")
+                env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+                done = subprocess.run([os.environ["PROVE_CLAUDE_CODE"], "-p", "--output-format", "json", "--model", spec.name,
+                                       "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+                                       "--system-prompt-file", str(work / "system.md")],
+                                      input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                      env=env, cwd=work, timeout=wait)
+                out, err = done.stdout, done.stderr
+                data = json.loads(out) if out.strip().startswith("{") else {}
+                text, failed = str(data.get("result") or ""), bool(data.get("is_error")) or done.returncode != 0
+            else:
+                (work / "prompt.md").write_text((system + "\n\n" if system else "") + prompt, encoding="utf-8")
+                args = [os.environ["PROVE_CODEX"], "exec", "--skip-git-repo-check", "--ephemeral", "--sandbox", "read-only",
+                        "--ignore-user-config", "--ignore-rules", "--color", "never", "-o", "answer.md"]
+                if spec.name != "default":
+                    args += ["--model", spec.name]
+                done = sandbox.run(args + ["-"], work, read=[Path(os.environ["PROVE_CODEX"]).parent],
+                                   shared=[Path(os.environ["CODEX_HOME"])], network=True, timeout=wait,
+                                   env={"CODEX_HOME": os.environ["CODEX_HOME"]}, stdin_file=work / "prompt.md")
+                out, err = done.stdout, done.stderr
+                text = (work / "answer.md").read_text(encoding="utf-8") if (work / "answer.md").exists() else ""
+                failed = done.returncode != 0 or done.timed_out
+        except subprocess.TimeoutExpired as exc:
+            raise ConnectionError(f"no answer within {wait}s") from exc
+        except (OSError, ValueError, sandbox.SandboxError) as exc:
+            raise ConnectionError(str(exc)[:200]) from exc
+    if failed or not text.strip():
+        problem = (text or err or out)[-300:]
+        status = 429 if re.search(r"limit|quota|rate", problem, re.I) else 401 if re.search(r"log ?in|auth|expired", problem, re.I) else 500
+        return Reply(status, {"error": {"message": problem.strip()}}, {})
+    return Reply(200, {"choices": [{"message": {"content": text}, "finish_reason": "stop"}]}, {})
 
 
 def has_key(provider):
@@ -112,6 +164,8 @@ def has_key(provider):
 
 
 def http_send(spec: ModelSpec, request: dict) -> Reply:
+    if spec.provider in ("claude-code", "codex"):
+        return cli_send(spec, request)
     if spec.provider == "gemini":
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{spec.name}:generateContent"
         headers = {"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")}
@@ -251,8 +305,9 @@ def _cooldown(reply):
 class Router:
     def __init__(self, chains=None, send=http_send, sleep=time.sleep, clock=time.monotonic,
                  cache_dir=ROOT / ".cache" / "llm", max_wait=900, max_total=1500, need_keys=None):
+        first = ",".join(spec for env, spec in CONNECTED if os.environ.get(env))
         chains = chains or {
-            role: os.environ.get(f"PROVE_{role.upper()}_MODELS", default)
+            role: (first + "," if first and role != "image" else "") + os.environ.get(f"PROVE_{role.upper()}_MODELS", default)
             for role, default in DEFAULT_CHAINS.items()
         }
         self.chains = {role: self._parse(chain) for role, chain in chains.items()}

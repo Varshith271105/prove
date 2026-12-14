@@ -1,5 +1,6 @@
 import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Connect } from "./Connect.tsx";
 import { hasModelKey, KEY_FIELDS, loadKeys, saveKeys, type Keys } from "./keys.ts";
 
 /** Your own API keys: saved in this browser only, sent with your requests, never stored on the server. */
@@ -53,6 +54,7 @@ export function Settings() {
             ))}
           </div>
         </fieldset>
+        <Connect />
         <div className="send">
           <button type="submit" className="btn primary">Save keys</button>
           <button type="button" className="quiet" onClick={clear}>Remove all keys from this browser</button>

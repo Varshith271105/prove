@@ -11,6 +11,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import * as connect from "./connect.ts";
 
 export const NAMES = ["GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY",
   "MISTRAL_API_KEY", "CEREBRAS_API_KEY", "DEEPSEEK_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "OPENALEX_API_KEY"] as const;
@@ -44,7 +45,8 @@ export const current = new AsyncLocalStorage<Keys>();
 export function env(keys: Keys = current.getStore() ?? {}): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = { ...process.env, PYTHONIOENCODING: "utf-8", PROVE_NO_DOTENV: "1" };
   for (const name of NAMES) delete out[name];
-  return { ...out, ...keys };
+  for (const name of ["PROVE_CLAUDE_CODE", "PROVE_CODEX", "CLAUDE_CONFIG_DIR", "CODEX_HOME"]) delete out[name];
+  return { ...out, ...keys, ...connect.engineEnv() }; // a subscription the person connected (local mode only)
 }
 
 // --- holding keys for work that outlives the request ---------------------------------------------------------------

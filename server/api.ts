@@ -18,6 +18,7 @@ import { cancel, publish, queue, queuedIds, redis, resume, submit } from "./queu
 import * as runs from "./runs.ts";
 import * as accounts from "./accounts.ts";
 import * as userkeys from "./userkeys.ts";
+import * as connect from "./connect.ts";
 import { readLedger } from "./ledger.ts";
 import * as metrics from "./metrics.ts";
 import { schemas } from "./schemas.ts";
@@ -136,7 +137,7 @@ app.addHook("preHandler", async (request, reply) => {
     const key = `${who(request)} ${route}`;
     const recent = (starts.get(key) ?? []).filter((t) => Date.now() - t < 3_600_000);
     if (recent.length >= limit) return reply.code(429).send({ message: "That has been started many times in the last hour. Try again later." });
-    starts.set(key, [...recent, Date.now()]);
+    starts.set(key, recent);
   }
   if (!HEAVY.has(route)) return;
   const person = who(request);
@@ -153,6 +154,14 @@ const release = async (request: FastifyRequest) => {
   heavyTotal = Math.max(0, heavyTotal - 1);
   held.heavy = undefined;
 };
+app.addHook("onResponse", async (request, reply) => {
+  // only what actually started counts toward the hourly limit, not requests refused as busy or invalid
+  const route = `${request.method} ${request.routeOptions.url ?? ""}`;
+  if (HOURLY[route] && reply.statusCode < 400) {
+    const key = `${who(request)} ${route}`;
+    starts.set(key, [...(starts.get(key) ?? []), Date.now()]);
+  }
+});
 app.addHook("onResponse", release);
 app.addHook("onResponse", async (request, reply) => {
   metrics.countRequest(request.method, request.routeOptions.url ?? "(no route)", reply.statusCode, reply.elapsedTime);
@@ -292,7 +301,7 @@ async function sweepPolish(): Promise<void> {
     if (!runs.isFast(job) || job?.status !== "done" || queued.has(id) || !job.finished || runs.now() - job.finished > 6 * 3600) continue;
     const dir = runs.runDir(id);
     if (existsSync(path.join(dir, "polish_started")) || existsSync(path.join(dir, "revise_state.json"))) continue;
-    if (!userkeys.hasModelKey(userkeys.recall(id))) continue; // only with the author's own keys, never the server's
+    if (!userkeys.hasModelKey(userkeys.recall(id)) && !subscribed()) continue; // only with the author's own keys, never the server's
     polishOnce(id);
     return;
   }
@@ -408,7 +417,7 @@ app.get("/api/example", { schema: schemas.example }, async () => ({
 }));
 
 app.post("/api/runs", { schema: schemas.create }, async (request, reply) => {
-  if (!userkeys.hasModelKey(request.keys)) throw new InputError("Add your own API key in Settings first (a free Gemini or Groq key works).");
+  if (!userkeys.hasModelKey(request.keys) && !subscribed()) throw new InputError("Add your own API key in Settings, or connect Claude or Codex there (a free Gemini or Groq key works).");
   const fields: Record<string, string> = {};
   const figures: { name: string; data: Buffer }[] = [];
   const dataFiles: { name: string; data: Buffer }[] = [];
@@ -600,7 +609,7 @@ app.post<{ Params: { id: string } }>("/api/runs/:id/resume", { schema: schemas.r
   const { status } = await runs.summary(id, new Set(await queuedIds()));
   if (!job || status === "queued" || status === "running" || status === "done")
     return reply.code(409).send({ message: "There is nothing to resume." });
-  if (!userkeys.hasModelKey(request.keys)) throw new InputError("Add your own API key in Settings first.");
+  if (!userkeys.hasModelKey(request.keys) && !subscribed()) throw new InputError("Add your own API key in Settings first.");
   await holdKeys(id, request.keys);
   await resume(id);
   return { id };
@@ -1047,6 +1056,35 @@ app.get<{ Querystring: { limit?: string } }>("/api/audit", { schema: schemas.aud
   const limit = Math.min(Math.max(Math.round(Number(request.query.limit ?? 100)) || 100, 1), 500);
   return { entries: accounts.auditLog(limit) };
 });
+
+// --- connecting a subscription (Claude Code, Codex): one person on their own machine only -----------------------------
+const isProvider = (p: string): p is connect.Provider => (connect.PROVIDERS as string[]).includes(p);
+function localOnly() {
+  if (accounts.AUTH) throw new InputError("Subscriptions can be connected only when Prove runs for one person (accounts off). Use API keys.");
+}
+app.get("/api/connect", async () => ({ local: !accounts.AUTH, providers: await Promise.all(connect.PROVIDERS.map(connect.status)) }));
+app.post<{ Params: { provider: string } }>("/api/connect/:provider", async (request, reply) => {
+  localOnly();
+  if (!isProvider(request.params.provider)) return reply.code(404).send({ message: "Unknown service." });
+  return await connect.start(request.params.provider).catch((e: Error) => { throw new InputError(e.message); });
+});
+app.post<{ Params: { provider: string }; Body: { code?: string } }>("/api/connect/:provider/code", async (request, reply) => {
+  localOnly();
+  if (!isProvider(request.params.provider)) return reply.code(404).send({ message: "Unknown service." });
+  try {
+    connect.submitCode(request.params.provider, String(request.body?.code ?? ""));
+  } catch (e) {
+    throw new InputError((e as Error).message);
+  }
+  return { status: "submitted" };
+});
+app.delete<{ Params: { provider: string } }>("/api/connect/:provider", async (request, reply) => {
+  localOnly();
+  if (!isProvider(request.params.provider)) return reply.code(404).send({ message: "Unknown service." });
+  await connect.disconnect(request.params.provider);
+  return { status: "disconnected" };
+});
+const subscribed = () => !accounts.AUTH && connect.PROVIDERS.some(connect.connected);
 
 app.get("/api/system", { schema: schemas.system }, async (request): Promise<SystemStatus> => {
   const up = await redis.ping().then(() => true, () => false);

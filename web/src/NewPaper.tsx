@@ -160,6 +160,7 @@ export function NewPaper() {
   };
 
   const month = new Date().toISOString().slice(0, 7);
+  const subscription = useApi<{ providers: { status: string }[] }>("/api/connect", 0);
 
   return (
     <>
@@ -173,7 +174,7 @@ export function NewPaper() {
           <button type="button" className="quiet" onClick={loadExample}>Fill with an example</button>
         </div>
       </header>
-      {!hasModelKey() && (
+      {!hasModelKey() && !subscription.data?.providers.some((p) => p.status === "connected") && (
         <p className="notice bad">
           <span><strong>Add your API key first.</strong> Prove writes with your own key, saved only in this browser.</span>
           <a className="btn primary" href="/settings" onClick={(e) => { e.preventDefault(); navigate("/settings"); }}>Open Settings</a>

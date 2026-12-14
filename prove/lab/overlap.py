@@ -410,8 +410,12 @@ def measure(tex, title="", cited=(), scholar=None, phrases=None, embed_fn=embed,
         if hits is None:
             failed += 1
             if failed >= 5 and failed > count / 2:
-                pool.shutdown(cancel_futures=True)
-                raise LabError("The literature search is not answering. Try again later.")
+                # Semantic Scholar keeps refusing (likely no key): finish with the exact-phrase services and the other
+                # lanes instead of throwing the check away; the unsearched sentences count as failed, so it is marked
+                # inconclusive rather than clean
+                log("   Semantic Scholar is not answering: finishing with the other sources (the result will say inconclusive)")
+                failed += len(looked_up) - count - 1
+                break
             continue
         near[sents.index(s)] = hits
         for source, text in hits:

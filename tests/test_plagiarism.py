@@ -413,3 +413,24 @@ def test_a_slow_phrase_service_stops_at_its_budget_and_answers_from_its_cache_af
 def test_snippet_queries_lose_the_characters_the_search_refuses():
     assert overlap.snippet_query('a prior p* and likelihood p*(x|z) [3] "quoted"') == "a prior p and likelihood p (x z) 3 quoted"
     assert overlap.snippet_query("Plain sentence, unchanged.") == "Plain sentence, unchanged."
+
+
+def test_semantic_scholar_is_rested_after_repeated_refusals():
+    from prove.scholar import Scholar
+    from prove import scholar as s2
+
+    calls, now = [], [0.0]
+
+    class Reply:
+        status, body = 429, {}
+
+    sc = Scholar(api_key="k", fetch=lambda *a: calls.append(a) or Reply(), clock=lambda: now[0],
+                 sleep=lambda t: now.__setitem__(0, now[0] + t), cache_dir=None)
+    for q in "abc":
+        assert sc._get("/paper/search", {"query": q}) is None
+    made = len(calls)
+    assert sc._get("/paper/search", {"query": "d"}) is None and len(calls) == made  # resting: no request at all
+    assert sc.failures == 4
+    now[0] += 601
+    sc._get("/paper/search", {"query": "e"})
+    assert len(calls) > made and s2.RETRIES  # tried again after the rest

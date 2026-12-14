@@ -72,6 +72,9 @@ class Scholar:
         self.limiter = RateLimiter(1.1 if self.api_key else 1.5, clock=clock, sleep=sleep)
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.failures = 0
+        self.clock = clock
+        self.streak = 0  # give-ups in a row
+        self.resting_until = 0.0  # after several, the service is left alone for a while instead of retried per query
 
     def _get(self, path, params):
         cache = None
@@ -80,6 +83,9 @@ class Scholar:
             cache = self.cache_dir / f"{key}.json"
             if cache.exists():
                 return json.loads(cache.read_text(encoding="utf-8"))
+        if self.clock() < self.resting_until:  # it kept refusing: count it as failed now instead of waiting minutes
+            self.failures += 1
+            return None
         headers = {"x-api-key": self.api_key} if self.api_key else {}
         problem = ""
         for attempt in range(RETRIES):
@@ -90,6 +96,7 @@ class Scholar:
                 problem = str(exc)
             else:
                 if reply.status in (200, 404):  # 404 = no title match
+                    self.streak = 0
                     body = reply.body if reply.status == 200 else {"data": []}
                     if cache:
                         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -100,7 +107,11 @@ class Scholar:
                     break
             self.sleep(min(2 ** attempt, 30))
         self.failures += 1
+        self.streak += 1
         log(f"   ! Semantic Scholar gave up on {params.get('query', path)!r}: {problem}")
+        if self.streak >= 3:
+            self.resting_until = self.clock() + 600
+            log("   ! Semantic Scholar keeps refusing; skipping it for 10 minutes (a free key at semanticscholar.org avoids this)")
         return None
 
     def batch(self, ids, fields="title,abstract", post=_post):

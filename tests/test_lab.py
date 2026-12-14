@@ -3,7 +3,6 @@ import json
 import tarfile
 
 import numpy as np
-import pytest
 
 from prove import lab
 from prove.lab import ai_signal, arxiv, calibrate, novelty, openalex, overlap, prose, venue_review
@@ -135,10 +134,10 @@ def test_copied_text_is_scored_with_its_source_and_own_paper_is_ignored():
     assert own["score"] == 0 and own["matches"] == []
 
 
-def test_a_dead_search_is_an_error_and_never_a_clean_score():
+def test_a_dead_search_is_never_a_clean_score():
     long = TEX.replace(r"\begin{equation}", " ".join(f"Sentence number {i} says something new about the topic." for i in range(12)) + r"\begin{equation}")
-    with pytest.raises(ai_signal.LabError):
-        overlap.measure(long, scholar=FakeScholar(down=True), phrases=NoPhrases(), embed_fn=flat)
+    result = overlap.measure(long, scholar=FakeScholar(down=True), phrases=NoPhrases(), embed_fn=flat)
+    assert result["inconclusive"] is True  # finished with the other sources, but it says it proves nothing
 
 
 class FakeRouter:

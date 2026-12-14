@@ -48,7 +48,7 @@ def available():
     return None
 
 
-def run(command, cwd, *, read=(), write=(), shared=(), network=False, env=None, timeout=600, memory_mb=2048):
+def run(command, cwd, *, read=(), write=(), shared=(), network=False, env=None, timeout=600, memory_mb=2048, stdin_file=None):
     """Run `command` (a list) in `cwd` with access to only the given folders.
 
     `read`: folders it may read (programs, libraries; `programs()` lists Prove's). `write`: folders only this run may
@@ -60,12 +60,12 @@ def run(command, cwd, *, read=(), write=(), shared=(), network=False, env=None, 
     shared = [Path(p).resolve() for p in shared]
     env = dict(env or {})
     if MODE == "off":
-        return _plain(command, cwd, env, timeout)
+        return _plain(command, cwd, env, timeout, stdin_file)
     kind = available()
     if kind == "appcontainer":
-        return _appcontainer(command, cwd, read, write, shared, network, env, timeout, memory_mb)
+        return _appcontainer(command, cwd, read, write, shared, network, env, timeout, memory_mb, stdin_file)
     if kind == "bwrap":
-        return _bwrap(command, cwd, read, write + shared, network, env, timeout)
+        return _bwrap(command, cwd, read, write + shared, network, env, timeout, stdin_file)
     raise SandboxError("No sandbox is available on this machine (Linux needs bubblewrap). Untrusted documents and code are "
                        "not run unconfined; set PROVE_SANDBOX=off only for a single trusted user.")
 
@@ -76,11 +76,12 @@ def programs():
     return [p.resolve() for p in places if p.exists()]
 
 
-def _plain(command, cwd, env, timeout):
+def _plain(command, cwd, env, timeout, stdin_file=None):
     base = {k: v for k, v in os.environ.items() if k.upper() in ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "HOME",
                                                                  "USERPROFILE", "LOCALAPPDATA", "APPDATA", "LANG")}
     try:
         done = subprocess.run(command, cwd=cwd, env={**base, **env}, capture_output=True, text=True, encoding="utf-8",
+                              input=Path(stdin_file).read_text(encoding="utf-8") if stdin_file else None,
                               errors="replace", timeout=timeout)
         return Result(done.returncode, done.stdout, done.stderr)
     except subprocess.TimeoutExpired:
@@ -89,7 +90,7 @@ def _plain(command, cwd, env, timeout):
 
 # ---------------------------------------------------------------- Linux
 
-def _bwrap(command, cwd, read, write, network, env, timeout):
+def _bwrap(command, cwd, read, write, network, env, timeout, stdin_file=None):
     args = ["bwrap", "--die-with-parent", "--new-session", "--unshare-all", "--clearenv",
             "--ro-bind", "/usr", "/usr", "--ro-bind-try", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64",
             "--ro-bind-try", "/bin", "/bin", "--ro-bind-try", "/etc/ssl", "/etc/ssl", "--ro-bind-try", "/etc/fonts",
@@ -104,7 +105,8 @@ def _bwrap(command, cwd, read, write, network, env, timeout):
         args += ["--setenv", key, value]
     args += ["--chdir", str(cwd), "--", *command]
     try:
-        done = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        done = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                              input=Path(stdin_file).read_text(encoding="utf-8") if stdin_file else None)
     except subprocess.TimeoutExpired:
         return Result(-1, "", "", timed_out=True)
     if done.returncode != 0 and "bwrap:" in done.stderr[:200]:
@@ -235,7 +237,7 @@ def _quote(arg):
     return out + "\\" * (slashes * 2) + '"'
 
 
-def _appcontainer(command, cwd, read, write, shared, network, env, timeout, memory_mb):
+def _appcontainer(command, cwd, read, write, shared, network, env, timeout, memory_mb, stdin_file=None):
     for path in read:
         _grant_every(path, "RX")
     for path in shared:
@@ -255,7 +257,7 @@ def _appcontainer(command, cwd, read, write, shared, network, env, timeout, memo
             if result.returncode != 0:
                 raise SandboxError(f"could not give the sandbox access to {path.name}: {result.stdout.strip()[:200]}")
             granted.append(path)
-        return _launch(command, cwd, sid, home, network, env, timeout, memory_mb)
+        return _launch(command, cwd, sid, home, network, env, timeout, memory_mb, stdin_file)
     finally:
         for path in granted:
             _icacls(path, "/remove", f"*{sid_text}")
@@ -264,7 +266,7 @@ def _appcontainer(command, cwd, read, write, shared, network, env, timeout, memo
         shutil.rmtree(home, ignore_errors=True)
 
 
-def _launch(command, cwd, sid, home, network, env, timeout, memory_mb):
+def _launch(command, cwd, sid, home, network, env, timeout, memory_mb, stdin_file=None):
     import msvcrt
 
     caps = (_SidAndAttributes * 1)()
@@ -276,7 +278,7 @@ def _launch(command, cwd, sid, home, network, env, timeout, memory_mb):
 
     with tempfile.TemporaryDirectory(prefix="prove_sbx_") as tmp:  # outside the sandbox: written through handles
         out_path, err_path, nul_path = (Path(tmp) / n for n in ("out", "err", "in"))
-        nul_path.write_bytes(b"")
+        nul_path.write_bytes(Path(stdin_file).read_bytes() if stdin_file else b"")
         with open(out_path, "wb") as out, open(err_path, "wb") as err, open(nul_path, "rb") as nul:
             handles = [msvcrt.get_osfhandle(f.fileno()) for f in (nul, out, err)]
             for h in handles:
