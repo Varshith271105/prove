@@ -137,7 +137,9 @@ app.addHook("preHandler", async (request, reply) => {
     const key = `${who(request)} ${route}`;
     const recent = (starts.get(key) ?? []).filter((t) => Date.now() - t < 3_600_000);
     if (recent.length >= limit) return reply.code(429).send({ message: "That has been started many times in the last hour. Try again later." });
-    starts.set(key, recent);
+    const at = Date.now();
+    starts.set(key, [...recent, at]); // reserved now, so simultaneous requests cannot all slip under the limit
+    (request as FastifyRequest & { counted?: number }).counted = at;
   }
   if (!HEAVY.has(route)) return;
   const person = who(request);
@@ -155,11 +157,11 @@ const release = async (request: FastifyRequest) => {
   held.heavy = undefined;
 };
 app.addHook("onResponse", async (request, reply) => {
-  // only what actually started counts toward the hourly limit, not requests refused as busy or invalid
-  const route = `${request.method} ${request.routeOptions.url ?? ""}`;
-  if (HOURLY[route] && reply.statusCode < 400) {
-    const key = `${who(request)} ${route}`;
-    starts.set(key, [...(starts.get(key) ?? []), Date.now()]);
+  // only what actually started counts toward the hourly limit: a request refused as busy or invalid gives its slot back
+  const at = (request as FastifyRequest & { counted?: number }).counted;
+  if (at !== undefined && reply.statusCode >= 400) {
+    const key = `${who(request)} ${request.method} ${request.routeOptions.url ?? ""}`;
+    starts.set(key, (starts.get(key) ?? []).filter((t) => t !== at));
   }
 });
 app.addHook("onResponse", release);

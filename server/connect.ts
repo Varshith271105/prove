@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:
 import { homedir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { AUTH } from "./accounts.ts";
 import { ROOT } from "./config.ts";
 
 const run = promisify(execFile);
@@ -60,7 +61,9 @@ export function cliEnv(provider: Provider): NodeJS.ProcessEnv {
   return env;
 }
 
-export const connected = (provider: Provider) => existsSync(path.join(HOME(provider), MARKER)) && binary(provider) !== null;
+// a personal subscription is never shared: with accounts on it is ignored even if it was connected earlier
+export const connected = (provider: Provider) =>
+  !AUTH && existsSync(path.join(HOME(provider), MARKER)) && binary(provider) !== null;
 
 /** What the engine needs to use the connected subscriptions (added to its environment by userkeys.env). */
 export function engineEnv(): NodeJS.ProcessEnv {
